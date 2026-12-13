@@ -1,0 +1,48 @@
+{
+    "name": "nowo-tech/poll-kit-bundle",
+    "description": "Polls for Symfony attached to any host subject: single/multiple choice and date options, one changeable ballot per voter, tallies from ballots, deny-by-default access. FrankenPHP worker safe.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": [
+        "date-poll",
+        "ddd",
+        "frankenphp",
+        "nowo",
+        "php",
+        "poll",
+        "survey",
+        "symfony",
+        "symfony-bundle",
+        "voting"
+    ],
+    "homepage": "https://github.com/nowo-tech/PollKitBundle",
+    "support": {
+        "issues": "https://github.com/nowo-tech/PollKitBundle/issues",
+        "source": "https://github.com/nowo-tech/PollKitBundle",
+        "docs": "https://github.com/nowo-tech/PollKitBundle/tree/main/docs",
+        "changelog": "https://github.com/nowo-tech/PollKitBundle/blob/main/docs/CHANGELOG.md"
+    },
+    "authors": [
+        {
+            "name": "Héctor Franco Aceituno",
+            "email": "hectorfranco@nowo.tech",
+            "homepage": "https://github.com/HecFranco",
+            "role": "Developer"
+        },
+        {
+            "name": "Nowo.tech",
+            "homepage": "https://nowo.tech"
+        }
+    ],
+    "require": {
+        "php": ">=8.2 <8.7",
+        "symfony/framework-bundle": "^7.4 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Nowo\\PollKitBundle\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

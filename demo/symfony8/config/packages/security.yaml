@@ -1,0 +1,35 @@
+# Demo only: three in-memory users (password "demo", plaintext) and the form login of the demo. PollKit's role checker
+# (security.access_checker: roles) lets the organiser (ROLE_ADMIN) create and manage polls and every member (ROLE_USER)
+# view and vote.
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: plaintext
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_USER]
+    providers:
+        demo_users:
+            memory:
+                users:
+                    organiser: { password: demo, roles: [ROLE_ADMIN] }
+                    member:    { password: demo, roles: [ROLE_USER] }
+                    member2:   { password: demo, roles: [ROLE_USER] }
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js|bundles)/
+            security: false
+        main:
+            lazy: true
+            provider: demo_users
+            form_login:
+                login_path: demo_login
+                check_path: demo_login
+                default_target_path: demo_home
+                enable_csrf: true
+            logout:
+                path: demo_logout
+                target: demo_home
+    access_control:
+        # The plan pages and PollKit's pages need a login; the bundle checks access on every action anyway.
+        - { path: '^/plans(/|$)', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/polls(/|$)', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/', roles: PUBLIC_ACCESS }

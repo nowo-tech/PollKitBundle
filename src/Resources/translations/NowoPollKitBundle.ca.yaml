@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Esborrany
+        open: Oberta
+        closed: Tancada
+    kind:
+        text: Respostes de text
+        date: Dies
+        datetime: Dates i hores
+    mode:
+        single: Una resposta
+        multiple: Diverses respostes
+    results:
+        always: Sempre visibles
+        after_vote: Després de votar
+        after_close: Quan es tanqui l'enquesta
+        managers_only: Només gestors
+    voters:
+        public: Mostra qui ha votat què
+        hidden: Amaga els noms (només recomptes)
+    action:
+        create: Nova enquesta
+        edit: Edita
+        save: Desa
+        vote: Vota
+        change_vote: Canvia el vot
+        withdraw: Retira el meu vot
+        open: Obre l'enquesta
+        close: Tanca l'enquesta
+        reopen: Reobre l'enquesta
+        reset: Esborra tots els vots
+        delete: Elimina l'enquesta
+    confirm:
+        withdraw_title: Vols retirar el teu vot?
+        withdraw: El teu vot s'eliminarà. Podràs tornar a votar mentre l'enquesta estigui oberta.
+        open_title: Vols obrir aquesta enquesta?
+        open: Les persones podran votar.
+        close_title: Vols tancar aquesta enquesta?
+        close: Ningú no podrà votar. Els resultats seran definitius. La podràs reobrir més tard.
+        reopen_title: Vols reobrir aquesta enquesta?
+        reopen: Els vots es conserven i les persones podran tornar a votar.
+        reset_title: Vols esborrar tots els vots?
+        reset: S'eliminaran tots els vots d'aquesta enquesta. No es pot desfer.
+        delete_title: Vols eliminar aquesta enquesta?
+        delete: S'eliminaran l'enquesta i tots els seus vots. No es pot desfer.
+    flash:
+        created: Enquesta creada.
+        saved: Enquesta desada.
+        voted: El teu vot s'ha desat.
+        unchanged: El teu vot no ha canviat.
+        withdraw: El teu vot s'ha retirat.
+        open: Enquesta oberta.
+        close: Enquesta tancada.
+        reopen: Enquesta reoberta.
+        reset: S'han esborrat tots els vots.
+        delete: Enquesta eliminada.
+        invalid: El formulari ha caducat o estava incomplet. Torna-ho a provar.
+        too_many: Massa vots en poc temps. Espera un moment.
+    card:
+        choose_one: Tria una resposta
+        choose_multiple: Tria fins a %max% respostes
+        closes_at: Es tanca %date%
+        closed_at: Tancada %date%
+        timezone: Hores en %zone%
+        your_choice: 'La teva resposta:'
+        voted: Has votat. Pots canviar la teva resposta mentre l'enquesta estigui oberta.
+        cannot_vote: No pots votar en aquesta enquesta.
+        results: Resultats fins ara
+        final_results: Resultats finals
+        ballots: '{0}Encara no hi ha vots|{1}Ha votat una persona|]1,Inf[Han votat %count% persones'
+        votes: '{0}sense vots|{1}1 vot|]1,Inf[%count% vots'
+        leader: al capdavant
+        more_voters: '{1}i 1 més|]1,Inf[i %count% més'
+        voters_hidden: En aquesta enquesta no es mostren els noms; els gestors veuen els mateixos recomptes.
+        results_hidden:
+            always: Els resultats no estan disponibles.
+            after_vote: Els resultats es mostren després de votar.
+            after_close: Els resultats es mostren quan es tanca l'enquesta.
+            managers_only: Només els gestors de l'enquesta veuen els resultats.
+    form:
+        question: Pregunta
+        description: Detalls (opcional)
+        option_kind: Tipus de respostes
+        timezone: Zona horària
+        timezone_help: Els dies i les hores s'interpreten en aquesta zona.
+        options: Respostes
+        options_help: 'Una per línia. Dies com 2026-12-24; dates i hores com 2026-12-24 18:00, amb un final opcional: 2026-12-24 18:00 - 20:00.'
+        add_options: Afegeix respostes
+        mode: Quantes respostes pot triar cada persona?
+        max_choices: Màxim de respostes per persona
+        max_choices_help: Només per a diverses respostes. Buit vol dir sense límit.
+        results_visibility: Qui veu els resultats i quan
+        voter_visibility: Noms
+        voter_visibility_help: Amagar els noms no fa el vot secret; el servidor continua sabent qui ha votat.
+        closes_at: Data de tancament (opcional)
+        closes_at_help: La votació s'atura en aquest moment.
+        draft: Desa com a esborrany (encara ningú no pot votar)
+    ui:
+        list:
+            title: Enquestes
+            caption: Enquestes d'aquesta pàgina
+            question: Pregunta
+            status: Estat
+            closes_at: Es tanca
+            voted: Has votat
+            yes: Sí
+            no: No
+            empty_title: Encara no hi ha enquestes
+            empty: Encara no hi ha enquestes aquí.
+            older: Enquestes anteriors
+            all: Totes les enquestes
+        create:
+            title: Nova enquesta
+        edit:
+            title: Edita l'enquesta
+    error:
+        POLL_001: L'enquesta no és vàlida.
+        POLL_002: Aquesta enquesta no està oberta per votar.
+        POLL_003: Aquesta opció no és vàlida per a aquesta enquesta.
+        POLL_004: Algú altre ha modificat aquesta enquesta. Recarrega la pàgina i torna-ho a provar.
+        POLL_005: Aquest canvi no es permet un cop hi ha vots.
+        POLL_006: Aquesta pàgina ja té el màxim d'enquestes.
+        NOT_FOUND: Enquesta no trobada.
+        ACCESS_DENIED: No tens permís per fer això.
+        CONFLICT_001: El servidor estava ocupat. Torna-ho a provar.
+        CONFLICT_002: 'Part del canvi ja s''ha desat. Torna a carregar la pàgina abans de tornar-ho a provar.'
+    validation:
+        question_required: Escriu una pregunta.
+        question_length: La pregunta és massa llarga.
+        description_length: Els detalls són massa llargs.
+        text_invalid: No es permeten caràcters de control.
+        options_min: Afegeix almenys dues respostes.
+        option_required: Hi ha una resposta buida.
+        option_length: Una resposta és massa llarga.
+        option_duplicate: Hi ha dues respostes iguals.
+        option_date: Un dia no és vàlid (usa 2026-12-24).
+        option_datetime: Una data i hora no és vàlida (usa 2026-12-24 18:00).
+        option_end: Una hora de final és anterior al seu inici.
+        choice_single: Una enquesta de resposta única admet exactament una resposta.
+        choice_range: El nombre de respostes per persona no és vàlid.
+        choice_max: El màxim és més gran que el nombre de respostes.
+        timezone_required: Tria una zona horària per a les respostes de dia i hora.
+        timezone_invalid: La zona horària no és vàlida.
+        closes_in_past: La data de tancament ha de ser al futur.
+        opens_after_close: L'enquesta no es pot obrir després de tancar-se.
+        copy_same_subject: Les enquestes no es poden copiar al mateix lloc.

@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Zirriborroa
+        open: Irekita
+        closed: Itxita
+    kind:
+        text: Testu-erantzunak
+        date: Egunak
+        datetime: Datak eta orduak
+    mode:
+        single: Erantzun bat
+        multiple: Hainbat erantzun
+    results:
+        always: Beti ikusgai
+        after_vote: Bozkatu ondoren
+        after_close: Inkesta itxi ondoren
+        managers_only: Kudeatzaileak soilik
+    voters:
+        public: Erakutsi nork zer bozkatu duen
+        hidden: Ezkutatu izenak (zenbaketak soilik)
+    action:
+        create: Inkesta berria
+        edit: Editatu
+        save: Gorde
+        vote: Bozkatu
+        change_vote: Aldatu botoa
+        withdraw: Kendu nire botoa
+        open: Ireki inkesta
+        close: Itxi inkesta
+        reopen: Berriro ireki inkesta
+        reset: Garbitu boto guztiak
+        delete: Ezabatu inkesta
+    confirm:
+        withdraw_title: Zure botoa kendu nahi duzu?
+        withdraw: Zure botoa kendu egingo da. Berriro bozkatu ahal izango duzu inkesta irekita dagoen bitartean.
+        open_title: Inkesta hau ireki nahi duzu?
+        open: Jendeak bozkatu ahal izango du.
+        close_title: Inkesta hau itxi nahi duzu?
+        close: Inork ezingo du bozkatu. Emaitzak behin betikoak izango dira. Geroago berriro ireki dezakezu.
+        reopen_title: Inkesta hau berriro ireki nahi duzu?
+        reopen: Botoak gordetzen dira eta jendeak berriro bozkatu ahal izango du.
+        reset_title: Boto guztiak garbitu nahi dituzu?
+        reset: Inkesta honen boto guztiak ezabatuko dira. Ezin da desegin.
+        delete_title: Inkesta hau ezabatu nahi duzu?
+        delete: Inkesta eta bere boto guztiak ezabatuko dira. Ezin da desegin.
+    flash:
+        created: Inkesta sortu da.
+        saved: Inkesta gorde da.
+        voted: Zure botoa gorde da.
+        unchanged: Zure botoa ez da aldatu.
+        withdraw: Zure botoa kendu da.
+        open: Inkesta ireki da.
+        close: Inkesta itxi da.
+        reopen: Inkesta berriro ireki da.
+        reset: Boto guztiak garbitu dira.
+        delete: Inkesta ezabatu da.
+        invalid: Formularioa iraungi da edo osatu gabe zegoen. Saiatu berriro.
+        too_many: Boto gehiegi denbora laburrean. Itxaron une bat.
+    card:
+        choose_one: Aukeratu erantzun bat
+        choose_multiple: Aukeratu gehienez %max% erantzun
+        closes_at: '%date% itxiko da'
+        closed_at: '%date% itxi zen'
+        timezone: 'Orduak: %zone%'
+        your_choice: 'Zure erantzuna:'
+        voted: Bozkatu duzu. Zure erantzuna alda dezakezu inkesta irekita dagoen bitartean.
+        cannot_vote: Ezin duzu inkesta honetan bozkatu.
+        results: Orain arteko emaitzak
+        final_results: Behin betiko emaitzak
+        ballots: '{0}Oraindik boto gabe|{1}Pertsona batek bozkatu du|]1,Inf[%count% pertsonak bozkatu dute'
+        votes: '{0}botorik ez|{1}boto 1|]1,Inf[%count% boto'
+        leader: aurrean
+        more_voters: '{1}eta beste 1|]1,Inf[eta beste %count%'
+        voters_hidden: Inkesta honetan ez dira izenak erakusten; kudeatzaileek zenbaketa berberak ikusten dituzte.
+        results_hidden:
+            always: Emaitzak ez daude eskuragarri.
+            after_vote: Emaitzak bozkatu ondoren erakusten dira.
+            after_close: Emaitzak inkesta itxitakoan erakusten dira.
+            managers_only: Inkestaren kudeatzaileek soilik ikusten dituzte emaitzak.
+    form:
+        question: Galdera
+        description: Xehetasunak (aukerakoa)
+        option_kind: Erantzun mota
+        timezone: Ordu-zona
+        timezone_help: Egunak eta orduak ordu-zona honetan irakurtzen dira.
+        options: Erantzunak
+        options_help: 'Bat lerroko. Egunak 2026-12-24 bezala; datak eta orduak 2026-12-24 18:00 bezala, amaiera aukerakoarekin: 2026-12-24 18:00 - 20:00.'
+        add_options: Gehitu erantzunak
+        mode: Zenbat erantzun aukera ditzake pertsona bakoitzak?
+        max_choices: Pertsona bakoitzeko erantzun kopuru maximoa
+        max_choices_help: Hainbat erantzunetarako soilik. Hutsik badago, mugarik ez.
+        results_visibility: Nork ikusten ditu emaitzak, eta noiz
+        voter_visibility: Izenak
+        voter_visibility_help: Izenak ezkutatzeak ez du botoa sekretu bihurtzen; zerbitzariak badaki nork bozkatu duen.
+        closes_at: Itxiera-data (aukerakoa)
+        closes_at_help: Bozketa une honetan geratzen da.
+        draft: Gorde zirriborro gisa (oraindik inork ezin du bozkatu)
+    ui:
+        list:
+            title: Inkestak
+            caption: Orrialde honetako inkestak
+            question: Galdera
+            status: Egoera
+            closes_at: Itxiera
+            voted: Bozkatu duzu
+            yes: Bai
+            no: Ez
+            empty_title: Oraindik inkestarik ez
+            empty: Hemen ez dago inkestarik oraindik.
+            older: Inkesta zaharragoak
+            all: Inkesta guztiak
+        create:
+            title: Inkesta berria
+        edit:
+            title: Editatu inkesta
+    error:
+        POLL_001: Inkesta ez da baliozkoa.
+        POLL_002: Inkesta hau ez dago bozkatzeko irekita.
+        POLL_003: Aukera hori ez da baliozkoa inkesta honetarako.
+        POLL_004: Beste norbaitek inkesta hau aldatu du. Kargatu orria berriro eta saiatu berriro.
+        POLL_005: Aldaketa hau ez da onartzen jendeak bozkatu ondoren.
+        POLL_006: Orrialde honek inkesta kopuru maximoa dauka jada.
+        NOT_FOUND: Ez da inkesta aurkitu.
+        ACCESS_DENIED: Ez duzu hau egiteko baimenik.
+        CONFLICT_001: Zerbitzaria lanpetuta zegoen. Saiatu berriro.
+        CONFLICT_002: 'Aldaketaren zati bat gordeta dago jada. Kargatu berriro orria berriro saiatu aurretik.'
+    validation:
+        question_required: Idatzi galdera bat.
+        question_length: Galdera luzeegia da.
+        description_length: Xehetasunak luzeegiak dira.
+        text_invalid: Kontrol-karaktereak ez dira onartzen.
+        options_min: Gehitu gutxienez bi erantzun.
+        option_required: Erantzun bat hutsik dago.
+        option_length: Erantzun bat luzeegia da.
+        option_duplicate: Bi erantzun berdinak dira.
+        option_date: Egun bat ez da baliozkoa (erabili 2026-12-24).
+        option_datetime: Data eta ordu bat ez da baliozkoa (erabili 2026-12-24 18:00).
+        option_end: Amaiera-ordu bat bere hasiera baino lehenagokoa da.
+        choice_single: Erantzun bakarreko inkestak erantzun bat zehatz-mehatz onartzen du.
+        choice_range: Pertsona bakoitzeko erantzun kopurua ez da baliozkoa.
+        choice_max: Maximoa erantzun kopurua baino handiagoa da.
+        timezone_required: Aukeratu ordu-zona bat egun eta ordu erantzunetarako.
+        timezone_invalid: Ordu-zona ez da baliozkoa.
+        closes_in_past: Itxiera-data etorkizunean egon behar da.
+        opens_after_close: Inkesta ezin da itxi ondoren ireki.
+        copy_same_subject: Inkestak ezin dira leku berean kopiatu.

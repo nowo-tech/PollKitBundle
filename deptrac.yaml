@@ -1,0 +1,150 @@
+# REQ-ARCH-002: layer dependencies of src/ checked by Deptrac (strict ruleset, no skipped violations).
+# Run: composer deptrac / make deptrac. Layers follow REQ-ARCH-001; docs/ARCHITECTURE.md explains them.
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*/src/Resources/.*#'
+  layers:
+    # --- Bundle layers -------------------------------------------------------------------------------------------
+    # Domain: value objects, poll model, rules, ports (SPI), events, exceptions, audit record (plain PHP).
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\Domain\\'
+    - name: Application
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\Application\\'
+    # UI: the console edge, the HTTP edge (controller, FormKit forms, route loader) and the security edge (guard,
+    # voter, checkers, access event), inside Infrastructure\Symfony.
+    - name: UI
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\Infrastructure\\Symfony\\(Command|Security|Event|Controller|Form|Routing|Twig|Ui)\\'
+    # DependencyInjection: the composition root (bundle class, configuration tree, service definitions, passes).
+    - name: DependencyInjection
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\(Infrastructure\\Symfony\\DependencyInjection\\|NowoPollKitBundle$)'
+    # Infrastructure: DBAL store and write runner, read-only Doctrine mapping and schema listener, support adapters.
+    - name: Infrastructure
+      collectors:
+        - type: bool
+          must:
+            - type: classLike
+              value: '^Nowo\\PollKitBundle\\Infrastructure\\'
+          must_not:
+            - type: classLike
+              value: '^Nowo\\PollKitBundle\\Infrastructure\\Symfony\\'
+    - name: Bridge
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\Bridge\\'
+    # Testing: reserved for a test kit shipped to hosts (none in 0.1; nothing in src/ depends on it).
+    - name: Testing
+      collectors:
+        - type: classLike
+          value: '^Nowo\\PollKitBundle\\Testing\\'
+    # --- Vendor layers -------------------------------------------------------------------------------------------
+    # Framework-free contract packages, listed by name (Domain and Application may use them).
+    - name: Psr
+      collectors:
+        - type: classLike
+          value: '^Psr\\(Clock|Log|EventDispatcher|Cache)\\'
+    - name: TransactionContract
+      collectors:
+        - type: classLike
+          value: '^Nowo\\TransactionContract\\'
+    # Framework and library code: Infrastructure, UI, Bridge, DependencyInjection and Testing only.
+    - name: SymfonyContracts
+      collectors:
+        - type: classLike
+          value: '^Symfony\\Contracts\\'
+    - name: Symfony
+      collectors:
+        - type: classLike
+          value: '^Symfony\\(Component|Bundle|Bridge)\\'
+    - name: Doctrine
+      collectors:
+        - type: classLike
+          value: '^Doctrine\\'
+    - name: TransactionDoctrine
+      collectors:
+        - type: classLike
+          value: '^Nowo\\TransactionDoctrine\\'
+    - name: Composer
+      collectors:
+        - type: classLike
+          value: '^Composer\\'
+    - name: PHPUnit
+      collectors:
+        - type: classLike
+          value: '^PHPUnit\\'
+    # UI packages of the opt-in pages: UiKit view models / confirm dialog, FormKit attribute, Twig.
+    - name: UiPackages
+      collectors:
+        - type: classLike
+          value: '^(Nowo\\(UiKitBundle|FormKitBundle)|Twig)\\'
+    # Bridged packages (optional, suggested).
+    - name: BridgedPackages
+      collectors:
+        - type: classLike
+          value: '^Nowo\\(AuditKitBundle|RelativeTimeBundle)\\'
+  ruleset:
+    Domain:
+      - Psr
+    Application:
+      - Domain
+      - Psr
+      - TransactionContract
+    Infrastructure:
+      - Domain
+      - Application
+      - Psr
+      - TransactionContract
+      - SymfonyContracts
+      - Symfony
+      - Doctrine
+      - TransactionDoctrine
+    UI:
+      - Domain
+      - Application
+      - Infrastructure
+      - Psr
+      - TransactionContract
+      - SymfonyContracts
+      - Symfony
+      - UiPackages
+    Bridge:
+      - Domain
+      - Application
+      - Infrastructure
+      - Psr
+      - BridgedPackages
+      # Messenger / Scheduler / NotifyKit / ChatKit bridges (0.2).
+      - Symfony
+    Testing:
+      - Domain
+      - Application
+      - Infrastructure
+      - Psr
+      - Symfony
+      - PHPUnit
+    DependencyInjection:
+      - Domain
+      - Application
+      - Infrastructure
+      - UI
+      - Bridge
+      - Psr
+      - TransactionContract
+      - SymfonyContracts
+      - Symfony
+      - Doctrine
+      - TransactionDoctrine
+      - Composer
+      - BridgedPackages
+      - UiPackages
+  # Legacy public API that cannot change before 1.0.0 (REQ-ARCH-002 rule 3). Empty from the first release.
+  skip_violations: {}

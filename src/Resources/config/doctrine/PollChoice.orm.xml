@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read-only mapping (the prefix, binary collations and foreign keys are added by SchemaListener). -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Nowo\PollKitBundle\Infrastructure\Doctrine\Entity\PollChoice" table="poll_choice" read-only="true">
+        <indexes>
+            <index name="idx_poll_choice_option" columns="poll_id,option_id"/>
+        </indexes>
+        <id name="ballotId" type="string" column="ballot_id" length="36"/>
+        <id name="optionId" type="string" column="option_id" length="36"/>
+        <field name="pollId" type="string" column="poll_id" length="36"/>
+    </entity>
+</doctrine-mapping>

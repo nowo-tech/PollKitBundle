@@ -1,0 +1,20 @@
+{#- REQ-DEMO-014: the demo runs inside UiKit's shared demo platform shell (@NowoUiKit/demo_platform/layout.html.twig):
+    the same top bar, aside, content width, theme and footer as every other nowo-tech bundle demo. This file only
+    declares the demo (nowo_ui_demo_platform). PollKit's pages (/polls) extend UiKit scaffolds on this layout (ui.layout). -#}
+{% extends '@NowoUiKit/demo_platform/layout.html.twig' %}
+{% set nowo_ui_demo_platform = {
+    bundle: 'Poll Kit',
+    home_route: 'demo_home',
+    repository: 'https://github.com/nowo-tech/PollKitBundle',
+    translation_domain: false,
+    locales: [],
+    auth: {login_route: 'demo_login', logout_route: 'demo_logout'},
+    nav: [
+        {label: 'Overview', route: 'demo_home'},
+        {label: 'Weekend trip', route: 'demo_plan', params: {id: 'weekend-trip'}, testid: 'demo-nav-weekend-trip'},
+        {label: 'Team dinner', route: 'demo_plan', params: {id: 'team-dinner'}, testid: 'demo-nav-team-dinner'},
+        {label: 'All polls (weekend trip)', route: 'nowo_poll_kit_list', params: {kind: 'demo.plan', id: 'weekend-trip'}},
+    ],
+} %}
+
+{% block nowo_ui_document_title %}{% block title %}Poll Kit Bundle demo{% endblock %} — Symfony 8{% endblock %}

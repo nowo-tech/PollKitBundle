@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Bozza
+        open: Aperto
+        closed: Chiuso
+    kind:
+        text: Risposte di testo
+        date: Giorni
+        datetime: Date e orari
+    mode:
+        single: Una risposta
+        multiple: Più risposte
+    results:
+        always: Sempre visibili
+        after_vote: Dopo il voto
+        after_close: Dopo la chiusura del sondaggio
+        managers_only: Solo gestori
+    voters:
+        public: Mostra chi ha votato cosa
+        hidden: Nascondi i nomi (solo conteggi)
+    action:
+        create: Nuovo sondaggio
+        edit: Modifica
+        save: Salva
+        vote: Vota
+        change_vote: Cambia voto
+        withdraw: Ritira il mio voto
+        open: Apri sondaggio
+        close: Chiudi sondaggio
+        reopen: Riapri sondaggio
+        reset: Cancella tutti i voti
+        delete: Elimina sondaggio
+    confirm:
+        withdraw_title: Ritirare il tuo voto?
+        withdraw: Il tuo voto verrà rimosso. Potrai votare di nuovo finché il sondaggio è aperto.
+        open_title: Aprire questo sondaggio?
+        open: Le persone potranno votare.
+        close_title: Chiudere questo sondaggio?
+        close: Nessuno potrà votare. I risultati diventano definitivi. Potrai riaprirlo più tardi.
+        reopen_title: Riaprire questo sondaggio?
+        reopen: I voti vengono mantenuti e le persone potranno votare di nuovo.
+        reset_title: Cancellare tutti i voti?
+        reset: Tutti i voti di questo sondaggio verranno eliminati. Non si può annullare.
+        delete_title: Eliminare questo sondaggio?
+        delete: Il sondaggio e tutti i suoi voti verranno eliminati. Non si può annullare.
+    flash:
+        created: Sondaggio creato.
+        saved: Sondaggio salvato.
+        voted: Il tuo voto è stato salvato.
+        unchanged: Il tuo voto non è cambiato.
+        withdraw: Il tuo voto è stato ritirato.
+        open: Sondaggio aperto.
+        close: Sondaggio chiuso.
+        reopen: Sondaggio riaperto.
+        reset: Tutti i voti sono stati cancellati.
+        delete: Sondaggio eliminato.
+        invalid: Il modulo è scaduto o era incompleto. Riprova.
+        too_many: Troppi voti in poco tempo. Attendi un momento.
+    card:
+        choose_one: Scegli una risposta
+        choose_multiple: Scegli fino a %max% risposte
+        closes_at: Chiude %date%
+        closed_at: Chiuso %date%
+        timezone: Orari in %zone%
+        your_choice: 'La tua risposta:'
+        voted: Hai votato. Puoi cambiare la risposta finché il sondaggio è aperto.
+        cannot_vote: Non puoi votare in questo sondaggio.
+        results: Risultati finora
+        final_results: Risultati finali
+        ballots: '{0}Ancora nessun voto|{1}Ha votato una persona|]1,Inf[Hanno votato %count% persone'
+        votes: '{0}nessun voto|{1}1 voto|]1,Inf[%count% voti'
+        leader: in testa
+        more_voters: '{1}e 1 altro|]1,Inf[e altri %count%'
+        voters_hidden: In questo sondaggio i nomi non sono mostrati; i gestori vedono gli stessi conteggi.
+        results_hidden:
+            always: I risultati non sono disponibili.
+            after_vote: I risultati vengono mostrati dopo il voto.
+            after_close: I risultati vengono mostrati alla chiusura del sondaggio.
+            managers_only: Solo i gestori del sondaggio vedono i risultati.
+    form:
+        question: Domanda
+        description: Dettagli (facoltativo)
+        option_kind: Tipo di risposte
+        timezone: Fuso orario
+        timezone_help: Giorni e orari sono letti in questo fuso.
+        options: Risposte
+        options_help: 'Una per riga. Giorni come 2026-12-24; date e orari come 2026-12-24 18:00, con una fine facoltativa: 2026-12-24 18:00 - 20:00.'
+        add_options: Aggiungi risposte
+        mode: Quante risposte può scegliere ogni persona?
+        max_choices: Massimo di risposte per persona
+        max_choices_help: Solo per più risposte. Vuoto significa nessun limite.
+        results_visibility: Chi vede i risultati e quando
+        voter_visibility: Nomi
+        voter_visibility_help: Nascondere i nomi non rende il voto segreto; il server sa comunque chi ha votato.
+        closes_at: Data di chiusura (facoltativa)
+        closes_at_help: Il voto si interrompe in questo momento.
+        draft: Salva come bozza (nessuno può ancora votare)
+    ui:
+        list:
+            title: Sondaggi
+            caption: Sondaggi di questa pagina
+            question: Domanda
+            status: Stato
+            closes_at: Chiude
+            voted: Hai votato
+            yes: Sì
+            no: No
+            empty_title: Ancora nessun sondaggio
+            empty: Qui non ci sono ancora sondaggi.
+            older: Sondaggi precedenti
+            all: Tutti i sondaggi
+        create:
+            title: Nuovo sondaggio
+        edit:
+            title: Modifica sondaggio
+    error:
+        POLL_001: Il sondaggio non è valido.
+        POLL_002: Questo sondaggio non è aperto al voto.
+        POLL_003: Questa scelta non è valida per questo sondaggio.
+        POLL_004: Qualcun altro ha modificato questo sondaggio. Ricarica la pagina e riprova.
+        POLL_005: Questa modifica non è consentita dopo che le persone hanno votato.
+        POLL_006: Questa pagina ha già il numero massimo di sondaggi.
+        NOT_FOUND: Sondaggio non trovato.
+        ACCESS_DENIED: Non hai il permesso di farlo.
+        CONFLICT_001: Il server era occupato. Riprova.
+        CONFLICT_002: 'Parte della modifica è già stata salvata. Ricarica la pagina prima di riprovare.'
+    validation:
+        question_required: Scrivi una domanda.
+        question_length: La domanda è troppo lunga.
+        description_length: I dettagli sono troppo lunghi.
+        text_invalid: I caratteri di controllo non sono consentiti.
+        options_min: Aggiungi almeno due risposte.
+        option_required: Una risposta è vuota.
+        option_length: Una risposta è troppo lunga.
+        option_duplicate: Due risposte sono uguali.
+        option_date: Un giorno non è valido (usa 2026-12-24).
+        option_datetime: Una data e un orario non sono validi (usa 2026-12-24 18:00).
+        option_end: Un orario di fine precede il suo inizio.
+        choice_single: Un sondaggio a risposta singola accetta esattamente una risposta.
+        choice_range: Il numero di risposte per persona non è valido.
+        choice_max: Il massimo è maggiore del numero di risposte.
+        timezone_required: Scegli un fuso orario per le risposte con giorno e orario.
+        timezone_invalid: Il fuso orario non è valido.
+        closes_in_past: La data di chiusura deve essere nel futuro.
+        opens_after_close: Il sondaggio non può aprirsi dopo la chiusura.
+        copy_same_subject: I sondaggi non possono essere copiati nello stesso posto.

@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Rascunho
+        open: Aberta
+        closed: Fechada
+    kind:
+        text: Respostas de texto
+        date: Dias
+        datetime: Datas e horas
+    mode:
+        single: Uma resposta
+        multiple: Várias respostas
+    results:
+        always: Sempre visíveis
+        after_vote: Depois de votar
+        after_close: Depois de a sondagem fechar
+        managers_only: Apenas gestores
+    voters:
+        public: Mostrar quem votou em quê
+        hidden: Ocultar nomes (apenas contagens)
+    action:
+        create: Nova sondagem
+        edit: Editar
+        save: Guardar
+        vote: Votar
+        change_vote: Alterar voto
+        withdraw: Retirar o meu voto
+        open: Abrir sondagem
+        close: Fechar sondagem
+        reopen: Reabrir sondagem
+        reset: Limpar todos os votos
+        delete: Eliminar sondagem
+    confirm:
+        withdraw_title: Retirar o seu voto?
+        withdraw: O seu voto será removido. Pode voltar a votar enquanto a sondagem estiver aberta.
+        open_title: Abrir esta sondagem?
+        open: As pessoas poderão votar.
+        close_title: Fechar esta sondagem?
+        close: Ninguém poderá votar. Os resultados tornam-se definitivos. Pode reabri-la mais tarde.
+        reopen_title: Reabrir esta sondagem?
+        reopen: Os votos são mantidos e as pessoas poderão voltar a votar.
+        reset_title: Limpar todos os votos?
+        reset: Todos os votos desta sondagem serão eliminados. Não é possível anular.
+        delete_title: Eliminar esta sondagem?
+        delete: A sondagem e todos os seus votos serão eliminados. Não é possível anular.
+    flash:
+        created: Sondagem criada.
+        saved: Sondagem guardada.
+        voted: O seu voto foi guardado.
+        unchanged: O seu voto não mudou.
+        withdraw: O seu voto foi retirado.
+        open: Sondagem aberta.
+        close: Sondagem fechada.
+        reopen: Sondagem reaberta.
+        reset: Todos os votos foram limpos.
+        delete: Sondagem eliminada.
+        invalid: O formulário expirou ou estava incompleto. Tente novamente.
+        too_many: Demasiados votos em pouco tempo. Aguarde um momento.
+    card:
+        choose_one: Escolha uma resposta
+        choose_multiple: Escolha até %max% respostas
+        closes_at: Fecha %date%
+        closed_at: Fechada %date%
+        timezone: Horas em %zone%
+        your_choice: 'A sua resposta:'
+        voted: Já votou. Pode alterar a sua resposta enquanto a sondagem estiver aberta.
+        cannot_vote: Não pode votar nesta sondagem.
+        results: Resultados até agora
+        final_results: Resultados finais
+        ballots: '{0}Ainda sem votos|{1}Uma pessoa votou|]1,Inf[%count% pessoas votaram'
+        votes: '{0}sem votos|{1}1 voto|]1,Inf[%count% votos'
+        leader: na frente
+        more_voters: '{1}e mais 1|]1,Inf[e mais %count%'
+        voters_hidden: Os nomes não são mostrados nesta sondagem; os gestores veem as mesmas contagens.
+        results_hidden:
+            always: Os resultados não estão disponíveis.
+            after_vote: Os resultados são mostrados depois de votar.
+            after_close: Os resultados são mostrados quando a sondagem fecha.
+            managers_only: Apenas os gestores da sondagem veem os resultados.
+    form:
+        question: Pergunta
+        description: Detalhes (opcional)
+        option_kind: Tipo de respostas
+        timezone: Fuso horário
+        timezone_help: Os dias e as horas são lidos neste fuso.
+        options: Respostas
+        options_help: 'Uma por linha. Dias como 2026-12-24; datas e horas como 2026-12-24 18:00, com um fim opcional: 2026-12-24 18:00 - 20:00.'
+        add_options: Adicionar respostas
+        mode: Quantas respostas pode cada pessoa escolher?
+        max_choices: Máximo de respostas por pessoa
+        max_choices_help: Apenas para várias respostas. Vazio significa sem limite.
+        results_visibility: Quem vê os resultados e quando
+        voter_visibility: Nomes
+        voter_visibility_help: Ocultar nomes não torna o voto secreto; o servidor continua a saber quem votou.
+        closes_at: Data de fecho (opcional)
+        closes_at_help: A votação termina neste momento.
+        draft: Guardar como rascunho (ninguém pode votar ainda)
+    ui:
+        list:
+            title: Sondagens
+            caption: Sondagens desta página
+            question: Pergunta
+            status: Estado
+            closes_at: Fecha
+            voted: Votou
+            yes: Sim
+            no: Não
+            empty_title: Ainda sem sondagens
+            empty: Ainda não há sondagens aqui.
+            older: Sondagens anteriores
+            all: Todas as sondagens
+        create:
+            title: Nova sondagem
+        edit:
+            title: Editar sondagem
+    error:
+        POLL_001: A sondagem não é válida.
+        POLL_002: Esta sondagem não está aberta para votação.
+        POLL_003: Essa escolha não é válida para esta sondagem.
+        POLL_004: Alguém alterou esta sondagem. Recarregue a página e tente novamente.
+        POLL_005: Esta alteração não é permitida depois de as pessoas terem votado.
+        POLL_006: Esta página já tem o número máximo de sondagens.
+        NOT_FOUND: Sondagem não encontrada.
+        ACCESS_DENIED: Não tem permissão para fazer isto.
+        CONFLICT_001: O servidor estava ocupado. Tente novamente.
+        CONFLICT_002: 'Parte da alteração já foi guardada. Recarregue a página antes de tentar novamente.'
+    validation:
+        question_required: Escreva uma pergunta.
+        question_length: A pergunta é demasiado longa.
+        description_length: Os detalhes são demasiado longos.
+        text_invalid: Não são permitidos caracteres de controlo.
+        options_min: Adicione pelo menos duas respostas.
+        option_required: Há uma resposta vazia.
+        option_length: Uma resposta é demasiado longa.
+        option_duplicate: Há duas respostas iguais.
+        option_date: Um dia não é válido (use 2026-12-24).
+        option_datetime: Uma data e hora não são válidas (use 2026-12-24 18:00).
+        option_end: Uma hora de fim é anterior ao seu início.
+        choice_single: Uma sondagem de resposta única aceita exatamente uma resposta.
+        choice_range: O número de respostas por pessoa não é válido.
+        choice_max: O máximo é superior ao número de respostas.
+        timezone_required: Escolha um fuso horário para as respostas de dia e hora.
+        timezone_invalid: O fuso horário não é válido.
+        closes_in_past: A data de fecho tem de ser no futuro.
+        opens_after_close: A sondagem não pode abrir depois de fechar.
+        copy_same_subject: As sondagens não podem ser copiadas para o mesmo local.

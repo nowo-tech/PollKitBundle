@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Overview{% endblock %}
+
+{% block nowo_ui_page_header %}
+    {{ include(nowo_ui_partial('page_header'), {
+        title: 'Poll Kit Bundle',
+        intro: 'Small decision polls attached to any host object: here, the plans of a group. One ballot per voter, change or withdraw it until the poll closes, text and date options, results and voter visibility per poll. Each plan page embeds the bundle component; the poll pages live under /polls.',
+    }) }}
+{% endblock %}
+
+{% block body %}
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Plans', intro: 'The host objects of the demo (subject kind demo.plan). Each plan page embeds <twig:NowoPollKit:SubjectPolls>.', kind: 'table', testid: 'demo-plans', plans: plans, kind_name: kind} %}
+        {% block section_body %}
+            <table class="nowo-ui-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Plan</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">About</th>
+                        <th scope="col">Polls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for id, plan in plans %}
+                        <tr data-testid="demo-plan-{{ id }}">
+                            <th scope="row"><a class="nowo-ui-link" href="{{ path('demo_plan', {id: id}) }}">{{ plan.title }}</a></th>
+                            <td><code class="nowo-ui-code">{{ kind_name }}:{{ id }}</code></td>
+                            <td>{{ plan.summary }}</td>
+                            <td><a class="nowo-ui-link" href="{{ path('nowo_poll_kit_list', {kind: kind_name, id: id}) }}">All polls</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Profiles', intro: 'Three in-memory users, password "demo". Access is decided by the bundle role checker (security.access_checker: roles).', kind: 'table', testid: 'demo-profiles', profiles: profiles} %}
+        {% block section_body %}
+            <table class="nowo-ui-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Shown as</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">May</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user, name in profiles %}
+                        <tr>
+                            <th scope="row"><code class="nowo-ui-code">{{ user }}</code></th>
+                            <td>{{ name }}</td>
+                            <td>{{ user == 'organiser' ? 'ROLE_ADMIN' : 'ROLE_USER' }}</td>
+                            <td>{{ user == 'organiser' ? 'Create, edit, close, reopen, reset and delete polls; vote' : 'View polls, vote, change or withdraw the vote, see results per policy' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Console commands to try', intro: 'Run them inside the PHP container (make shell).', kind: 'content', testid: 'demo-commands', worker: worker} %}
+        {% block section_body %}
+            <ul class="nowo-ui-list">
+                <li><code class="nowo-ui-code">bin/console app:demo:fixtures</code> (the demo polls, idempotent)</li>
+                <li><code class="nowo-ui-code">bin/console nowo:poll-kit:close-due</code></li>
+                <li><code class="nowo-ui-code">bin/console nowo:poll-kit:voter:forget member2 --yes</code></li>
+                <li><code class="nowo-ui-code">bin/console nowo:poll-kit:purge-subject demo.plan team-dinner --yes</code></li>
+            </ul>
+            <p class="nowo-ui-muted">FrankenPHP: {{ worker ? 'worker mode (kernel kept alive, not reset)' : 'classic mode' }}.</p>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

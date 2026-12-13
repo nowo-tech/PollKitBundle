@@ -1,0 +1,5 @@
+# Poll Kit pages: list, create, show, edit, vote and actions under nowo_poll_kit.ui.route_prefix; nothing is registered
+# while ui.enabled is false.
+nowo_poll_kit:
+    resource: .
+    type: nowo_poll_kit

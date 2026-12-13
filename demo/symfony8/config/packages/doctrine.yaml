@@ -1,0 +1,9 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+    orm:
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # The demo has no entity of its own: PollKit prepends the read-only mapping of its four tables (XML) to the
+        # default entity manager, so doctrine:migrations:diff sees them (docs/INSTALLATION.md).
+        auto_mapping: false

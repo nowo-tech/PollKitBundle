@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Borrador
+        open: Aberta
+        closed: Pechada
+    kind:
+        text: Respostas de texto
+        date: Días
+        datetime: Datas e horas
+    mode:
+        single: Unha resposta
+        multiple: Varias respostas
+    results:
+        always: Sempre visibles
+        after_vote: Despois de votar
+        after_close: Cando se peche a enquisa
+        managers_only: Só xestores
+    voters:
+        public: Mostrar quen votou que
+        hidden: Agochar nomes (só recontos)
+    action:
+        create: Nova enquisa
+        edit: Editar
+        save: Gardar
+        vote: Votar
+        change_vote: Cambiar o voto
+        withdraw: Retirar o meu voto
+        open: Abrir enquisa
+        close: Pechar enquisa
+        reopen: Reabrir enquisa
+        reset: Borrar todos os votos
+        delete: Eliminar enquisa
+    confirm:
+        withdraw_title: Queres retirar o teu voto?
+        withdraw: O teu voto eliminarase. Poderás volver votar mentres a enquisa estea aberta.
+        open_title: Queres abrir esta enquisa?
+        open: As persoas poderán votar.
+        close_title: Queres pechar esta enquisa?
+        close: Ninguén poderá votar. Os resultados serán definitivos. Podes reabrila máis tarde.
+        reopen_title: Queres reabrir esta enquisa?
+        reopen: Os votos consérvanse e as persoas poderán volver votar.
+        reset_title: Queres borrar todos os votos?
+        reset: Eliminaranse todos os votos desta enquisa. Non se pode desfacer.
+        delete_title: Queres eliminar esta enquisa?
+        delete: Eliminaranse a enquisa e todos os seus votos. Non se pode desfacer.
+    flash:
+        created: Enquisa creada.
+        saved: Enquisa gardada.
+        voted: O teu voto gardouse.
+        unchanged: O teu voto non cambiou.
+        withdraw: O teu voto retirouse.
+        open: Enquisa aberta.
+        close: Enquisa pechada.
+        reopen: Enquisa reaberta.
+        reset: Borráronse todos os votos.
+        delete: Enquisa eliminada.
+        invalid: O formulario caducou ou estaba incompleto. Téntao de novo.
+        too_many: Demasiados votos en pouco tempo. Agarda un momento.
+    card:
+        choose_one: Escolle unha resposta
+        choose_multiple: Escolle ata %max% respostas
+        closes_at: Péchase %date%
+        closed_at: Pechada %date%
+        timezone: Horas en %zone%
+        your_choice: 'A túa resposta:'
+        voted: Votaches. Podes cambiar a túa resposta mentres a enquisa estea aberta.
+        cannot_vote: Non podes votar nesta enquisa.
+        results: Resultados ata agora
+        final_results: Resultados finais
+        ballots: '{0}Aínda non hai votos|{1}Votou unha persoa|]1,Inf[Votaron %count% persoas'
+        votes: '{0}sen votos|{1}1 voto|]1,Inf[%count% votos'
+        leader: á cabeza
+        more_voters: '{1}e 1 máis|]1,Inf[e %count% máis'
+        voters_hidden: Nesta enquisa non se mostran os nomes; os xestores ven os mesmos recontos.
+        results_hidden:
+            always: Os resultados non están dispoñibles.
+            after_vote: Os resultados móstranse despois de votar.
+            after_close: Os resultados móstranse cando se peche a enquisa.
+            managers_only: Só os xestores da enquisa ven os resultados.
+    form:
+        question: Pregunta
+        description: Detalles (opcional)
+        option_kind: Tipo de respostas
+        timezone: Zona horaria
+        timezone_help: Os días e as horas interprétanse nesta zona.
+        options: Respostas
+        options_help: 'Unha por liña. Días como 2026-12-24; datas e horas como 2026-12-24 18:00, cun final opcional: 2026-12-24 18:00 - 20:00.'
+        add_options: Engadir respostas
+        mode: Cantas respostas pode escoller cada persoa?
+        max_choices: Máximo de respostas por persoa
+        max_choices_help: Só para varias respostas. Baleiro significa sen límite.
+        results_visibility: Quen ve os resultados e cando
+        voter_visibility: Nomes
+        voter_visibility_help: Agochar os nomes non fai o voto secreto; o servidor segue sabendo quen votou.
+        closes_at: Data de peche (opcional)
+        closes_at_help: A votación detense neste momento.
+        draft: Gardar como borrador (aínda ninguén pode votar)
+    ui:
+        list:
+            title: Enquisas
+            caption: Enquisas desta páxina
+            question: Pregunta
+            status: Estado
+            closes_at: Péchase
+            voted: Votaches
+            yes: Si
+            no: Non
+            empty_title: Aínda non hai enquisas
+            empty: Aínda non hai enquisas aquí.
+            older: Enquisas anteriores
+            all: Todas as enquisas
+        create:
+            title: Nova enquisa
+        edit:
+            title: Editar enquisa
+    error:
+        POLL_001: A enquisa non é válida.
+        POLL_002: Esta enquisa non está aberta para votar.
+        POLL_003: Esa opción non é válida para esta enquisa.
+        POLL_004: Alguén máis modificou esta enquisa. Recarga a páxina e téntao de novo.
+        POLL_005: Este cambio non se permite unha vez que hai votos.
+        POLL_006: Esta páxina xa ten o máximo de enquisas.
+        NOT_FOUND: Enquisa non atopada.
+        ACCESS_DENIED: Non tes permiso para facer isto.
+        CONFLICT_001: O servidor estaba ocupado. Téntao de novo.
+        CONFLICT_002: 'Parte do cambio xa se gardou. Recarga a páxina antes de tentalo de novo.'
+    validation:
+        question_required: Escribe unha pregunta.
+        question_length: A pregunta é demasiado longa.
+        description_length: Os detalles son demasiado longos.
+        text_invalid: Non se permiten caracteres de control.
+        options_min: Engade polo menos dúas respostas.
+        option_required: Hai unha resposta baleira.
+        option_length: Unha resposta é demasiado longa.
+        option_duplicate: Hai dúas respostas iguais.
+        option_date: Un día non é válido (usa 2026-12-24).
+        option_datetime: Unha data e hora non é válida (usa 2026-12-24 18:00).
+        option_end: Unha hora de fin é anterior ao seu inicio.
+        choice_single: Unha enquisa de resposta única admite exactamente unha resposta.
+        choice_range: O número de respostas por persoa non é válido.
+        choice_max: O máximo é maior que o número de respostas.
+        timezone_required: Escolle unha zona horaria para as respostas de día e hora.
+        timezone_invalid: A zona horaria non é válida.
+        closes_in_past: A data de peche debe estar no futuro.
+        opens_after_close: A enquisa non se pode abrir despois de pecharse.
+        copy_same_subject: As enquisas non se poden copiar ao mesmo lugar.

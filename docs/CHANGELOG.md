@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+First release, planned as 0.1.0 (slice A of [CONTRACT.md](CONTRACT.md)).
+
+### Added
+
+- **Polls on host subjects**: `SubjectRef(kind, id)` with exact identifiers (REQ-SEC-006), optional
+  `allowed_subject_kinds`, `PollSubjectResolverInterface` (404 for unknown subjects, labels, links, default zone).
+- **Poll model**: question, description, 2 to `limits.max_options` options of one kind (`text`, `date`, `datetime`
+  with an IANA zone), single or multiple choice (`min` / `max`), results visibility (`always`, `after_vote`,
+  `after_close`, `managers_only`), voter visibility (`public`, `hidden`), optional open and close dates, drafts,
+  optimistic `version`.
+- **Rules**: duplicate options refused (labels compared after NFC normalisation), date and date-time options sorted,
+  local times inside a DST gap refused, edits after the first ballot limited (question, description, close date,
+  results visibility only more open, options only added; `POLL_005` otherwise).
+- **Ballots**: one per voter per poll (unique key + platform upsert + row lock), change and withdraw until close,
+  identical re-votes write nothing, `revision` counter.
+- **`PollOperations`**: `create`, `edit`, `open`, `close`, `reopen`, `delete`, `resetBallots`, `vote`, `withdraw`,
+  `withdrawFor`, `copySubject`, `purgeSubject`, `forgetVoter`, `closeDue`.
+- **`PollQueries`**: `show`, `listForSubject` (keyset pages), `myBallot`, `results`, `votersFor`, `ballotsOf`.
+- **Tallies** from the ballots in one statement (ties kept as leaders, percentages per ballot), optional PSR-6 tally
+  cache (`results.cache_pool`, `results.cache_ttl`).
+- **Access** (REQ-UI-002): deny-all default checker, opt-in `ConfigurablePollAccessChecker` (`access_checker: roles`,
+  `manage_own`), `nowo_poll_kit.access_check` event, `POLL_*` voter attributes, trusted `console` / `host` channels for
+  subject-wide operations.
+- **Error codes** `POLL_001` to `POLL_006`, `NOT_FOUND`, `ACCESS_DENIED`; `ConcurrencyConflict` after
+  `transaction.max_attempts`.
+- **Domain events** after the write unit, ids only: `PollCreated`, `PollUpdated`, `PollOpened`, `PollClosed` (reason
+  `manual` / `due`), `PollReopened`, `PollDeleted`, `BallotCast`, `BallotWithdrawn`, `BallotsReset`, `SubjectPurged`.
+- **Storage**: four tables through DBAL and transaction-doctrine write units, read-only Doctrine mapping (XML or
+  attributes) for schema tools, `table_prefix` (default `nowo_`), binary collations on MySQL / MariaDB, foreign keys
+  including the composite `choice (poll_id, option_id) → option (poll_id, id)`; MySQL, MariaDB, PostgreSQL, SQLite.
+- **Twig**: `nowo_poll_kit_poll()`, `nowo_poll_kit_subject_polls()`, `nowo_poll_kit_permission()`, UX components
+  `NowoPollKit:Poll` and `NowoPollKit:SubjectPolls`; the poll card with zone labels, relative close dates
+  (RelativeTimeBundle bridge) and voter names for public polls.
+- **Pages** (opt-in `ui.enabled`): list, create, show, edit on UiKit scaffolds with FormKit forms, vote form, POST
+  actions with no-JavaScript confirmation pages (each posts the poll version it showed: a stale page gets `POLL_004`),
+  CSRF, rate limiter (`rate_limit.vote`), 404 / 403 / 409 / 422 answers (`X-Conflict-Code` `CONFLICT_001` or
+  `CONFLICT_002` when an attempt had committed), same-origin `return_to`.
+- **Console**: `nowo:poll-kit:close-due`, `nowo:poll-kit:purge-subject`, `nowo:poll-kit:voter:forget`; the sweeps
+  dispatch `access_check` per poll and skip what a listener denies (`ForgetResult::$skipped`).
+- **Requirements**: PHP 8.2–8.5, Symfony 7.4 / 8.x (CI on 7.4, 8.1 and 8.2), `ext-intl` (localized date labels), `twig/extra-bundle` + `twig/string-extra` (REQ-TWIG-004).
+- **Audit**: PSR-3 sink (`audit.log_level`), AuditKit bridge, own sink (`audit.sink`); ballots audited only with
+  `audit.ballots`.
+- **GDPR**: erasure deletes ballots in open polls and tombstones them in closed polls; `ballotsOf()` for access
+  requests; `purgeSubject()` for retention.
+- Translations in 10 locales (en, es, ca, eu, gl, fr, pt, it, de, nl).
+- FrankenPHP worker mode support (stateless services, no reset needed).
+- Symfony Flex recipe.
+
+### Security
+
+- Deny by default; the container build fails when the pages are on without an access checker or without form CSRF.

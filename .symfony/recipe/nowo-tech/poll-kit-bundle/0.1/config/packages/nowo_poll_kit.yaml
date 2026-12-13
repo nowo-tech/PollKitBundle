@@ -1,0 +1,24 @@
+# Poll Kit: small decision polls attached to your own objects (subject kind + id). Every key is optional; the values
+# below are the defaults. Nothing is granted until you set security.access_checker. See docs/CONFIGURATION.md.
+nowo_poll_kit:
+    connection: ~                  # DBAL connection of the tables (default connection)
+    table_prefix: nowo_            # nowo_poll, nowo_poll_option, nowo_poll_ballot, nowo_poll_choice
+    # allowed_subject_kinds: [app.event]
+    # subject_resolver: App\Poll\SubjectResolver     # 404 for unknown subjects, labels, links, default zone
+    # voter_directory: App\Poll\VoterDirectory       # display names of voters
+    defaults:
+        results_visibility: after_vote   # always | after_vote | after_close | managers_only
+        voter_visibility: public         # public | hidden
+    security:
+        access_checker: ~          # your PollAccessCheckerInterface service, or "roles" (every user with the role reaches every subject)
+        allow_unauthenticated: false
+        # roles: { create: [ROLE_ADMIN], manage: [ROLE_ADMIN], vote: [ROLE_USER], view: [ROLE_USER], view_results: [ROLE_USER], view_voters: [ROLE_USER] }
+    # Pages (needs a checker, UiKit, FormKit, Twig, symfony/form, SecurityBundle and form CSRF):
+    ui:
+        enabled: false
+        route_prefix: /polls
+        layout: ~                  # your layout (default UiKit's admin layout)
+    # results: { cache_pool: cache.app, cache_ttl: 5 }
+    # rate_limit: { vote: limiter.poll_vote }
+    audit:
+        ballots: false             # never audit individual ballots unless you need it

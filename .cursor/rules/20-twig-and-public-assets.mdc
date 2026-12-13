@@ -1,0 +1,23 @@
+---
+description: Twig templates and public bundle assets
+globs:
+  - "templates/**/*.twig"
+  - "src/**/Resources/views/**/*.twig"
+  - "src/Resources/public/**/*"
+alwaysApply: false
+---
+
+PollKitBundle 0.1 ships Twig templates under `src/Resources/views` (namespace `@NowoPollKitBundle`: `_card`, `list`,
+`show`, `form` and `component/*`) on UiKit scaffolds with FormKit forms (never raw `<form>` / `<input>` tags), and no
+public assets (the Stimulus widget arrives in 0.2). Hosts override templates in
+`templates/bundles/NowoPollKitBundle/`. Demo templates live in `demo/symfony8/templates`.
+
+Prefer:
+- small, backward-compatible template and public asset changes
+- preserving current block structure
+- local DOM updates
+- reusing existing classes, ids, and hooks
+- minimal asset changes
+
+Do not edit generated files inside src/Resources/public/build.
+Do not rewrite entire templates or public asset trees for a local change.

@@ -1,0 +1,10 @@
+twig:
+    file_name_pattern: '*.twig'
+    # UiKit's form theme (REQ-DEMO-014/015): radios and checkboxes of the PollKit forms (vote, create / edit) render as
+    # UiKit check rows inside the bundle's `nowo-ui-choice-group`.
+    form_themes:
+        - '@NowoUiKit/form/nowo_ui_layout.html.twig'
+
+when@test:
+    twig:
+        strict_variables: true

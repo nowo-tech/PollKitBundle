@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read-only mapping (the prefix, binary collations and foreign keys are added by SchemaListener). -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Nowo\PollKitBundle\Infrastructure\Doctrine\Entity\PollBallot" table="poll_ballot" read-only="true">
+        <indexes>
+            <index name="idx_poll_ballot_voter" columns="voter_id"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="uniq_poll_ballot_voter" columns="poll_id,voter_id"/>
+        </unique-constraints>
+        <id name="id" type="string" column="id" length="36"/>
+        <field name="pollId" type="string" column="poll_id" length="36"/>
+        <field name="voterId" type="string" column="voter_id" length="191"/>
+        <field name="revision" type="integer" column="revision"/>
+        <field name="castAt" type="datetime_immutable" column="cast_at"/>
+        <field name="updatedAt" type="datetime_immutable" column="updated_at"/>
+    </entity>
+</doctrine-mapping>

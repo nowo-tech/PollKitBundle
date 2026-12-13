@@ -1,0 +1,146 @@
+poll_kit:
+    status:
+        draft: Borrador
+        open: Abierta
+        closed: Cerrada
+    kind:
+        text: Respuestas de texto
+        date: Días
+        datetime: Fechas y horas
+    mode:
+        single: Una respuesta
+        multiple: Varias respuestas
+    results:
+        always: Siempre visibles
+        after_vote: Después de votar
+        after_close: Cuando se cierre la encuesta
+        managers_only: Solo gestores
+    voters:
+        public: Mostrar quién votó qué
+        hidden: Ocultar nombres (solo recuentos)
+    action:
+        create: Nueva encuesta
+        edit: Editar
+        save: Guardar
+        vote: Votar
+        change_vote: Cambiar voto
+        withdraw: Retirar mi voto
+        open: Abrir encuesta
+        close: Cerrar encuesta
+        reopen: Reabrir encuesta
+        reset: Borrar todos los votos
+        delete: Eliminar encuesta
+    confirm:
+        withdraw_title: '¿Retirar tu voto?'
+        withdraw: Tu voto se eliminará. Podrás volver a votar mientras la encuesta esté abierta.
+        open_title: '¿Abrir esta encuesta?'
+        open: Las personas podrán votar.
+        close_title: '¿Cerrar esta encuesta?'
+        close: Nadie podrá votar. Los resultados serán definitivos. Puedes reabrirla más tarde.
+        reopen_title: '¿Reabrir esta encuesta?'
+        reopen: Los votos se conservan y las personas podrán volver a votar.
+        reset_title: '¿Borrar todos los votos?'
+        reset: Se eliminarán todos los votos de esta encuesta. No se puede deshacer.
+        delete_title: '¿Eliminar esta encuesta?'
+        delete: Se eliminarán la encuesta y todos sus votos. No se puede deshacer.
+    flash:
+        created: Encuesta creada.
+        saved: Encuesta guardada.
+        voted: Tu voto se ha guardado.
+        unchanged: Tu voto no ha cambiado.
+        withdraw: Tu voto se ha retirado.
+        open: Encuesta abierta.
+        close: Encuesta cerrada.
+        reopen: Encuesta reabierta.
+        reset: Se han borrado todos los votos.
+        delete: Encuesta eliminada.
+        invalid: El formulario ha caducado o estaba incompleto. Inténtalo de nuevo.
+        too_many: Demasiados votos en poco tiempo. Espera un momento.
+    card:
+        choose_one: Elige una respuesta
+        choose_multiple: Elige hasta %max% respuestas
+        closes_at: Cierra %date%
+        closed_at: Cerrada %date%
+        timezone: Horas en %zone%
+        your_choice: 'Tu respuesta:'
+        voted: Has votado. Puedes cambiar tu respuesta mientras la encuesta esté abierta.
+        cannot_vote: No puedes votar en esta encuesta.
+        results: Resultados hasta ahora
+        final_results: Resultados finales
+        ballots: '{0}Aún no hay votos|{1}Ha votado una persona|]1,Inf[Han votado %count% personas'
+        votes: '{0}sin votos|{1}1 voto|]1,Inf[%count% votos'
+        leader: en cabeza
+        more_voters: '{1}y 1 más|]1,Inf[y %count% más'
+        voters_hidden: En esta encuesta no se muestran los nombres; los gestores ven los mismos recuentos.
+        results_hidden:
+            always: Los resultados no están disponibles.
+            after_vote: Los resultados se muestran después de votar.
+            after_close: Los resultados se muestran cuando se cierra la encuesta.
+            managers_only: Solo los gestores de la encuesta ven los resultados.
+    form:
+        question: Pregunta
+        description: Detalles (opcional)
+        option_kind: Tipo de respuestas
+        timezone: Zona horaria
+        timezone_help: Los días y las horas se interpretan en esta zona.
+        options: Respuestas
+        options_help: 'Una por línea. Días como 2026-12-24; fechas y horas como 2026-12-24 18:00, con un final opcional: 2026-12-24 18:00 - 20:00.'
+        add_options: Añadir respuestas
+        mode: '¿Cuántas respuestas puede elegir cada persona?'
+        max_choices: Máximo de respuestas por persona
+        max_choices_help: Solo para varias respuestas. Vacío significa sin límite.
+        results_visibility: Quién ve los resultados y cuándo
+        voter_visibility: Nombres
+        voter_visibility_help: Ocultar los nombres no hace el voto secreto; el servidor sigue sabiendo quién votó.
+        closes_at: Fecha de cierre (opcional)
+        closes_at_help: La votación se detiene en ese momento.
+        draft: Guardar como borrador (aún nadie puede votar)
+    ui:
+        list:
+            title: Encuestas
+            caption: Encuestas de esta página
+            question: Pregunta
+            status: Estado
+            closes_at: Cierra
+            voted: Has votado
+            yes: Sí
+            no: No
+            empty_title: Aún no hay encuestas
+            empty: Aún no hay encuestas aquí.
+            older: Encuestas anteriores
+            all: Todas las encuestas
+        create:
+            title: Nueva encuesta
+        edit:
+            title: Editar encuesta
+    error:
+        POLL_001: La encuesta no es válida.
+        POLL_002: Esta encuesta no está abierta para votar.
+        POLL_003: Esa opción no es válida para esta encuesta.
+        POLL_004: Alguien más ha modificado esta encuesta. Recarga la página e inténtalo de nuevo.
+        POLL_005: Este cambio no se permite una vez que hay votos.
+        POLL_006: Esta página ya tiene el máximo de encuestas.
+        NOT_FOUND: Encuesta no encontrada.
+        ACCESS_DENIED: No tienes permiso para hacer esto.
+        CONFLICT_001: El servidor estaba ocupado. Inténtalo de nuevo.
+        CONFLICT_002: 'Parte del cambio ya se guardó. Recarga la página antes de volver a intentarlo.'
+    validation:
+        question_required: Escribe una pregunta.
+        question_length: La pregunta es demasiado larga.
+        description_length: Los detalles son demasiado largos.
+        text_invalid: No se permiten caracteres de control.
+        options_min: Añade al menos dos respuestas.
+        option_required: Hay una respuesta vacía.
+        option_length: Una respuesta es demasiado larga.
+        option_duplicate: Hay dos respuestas iguales.
+        option_date: Un día no es válido (usa 2026-12-24).
+        option_datetime: Una fecha y hora no es válida (usa 2026-12-24 18:00).
+        option_end: Una hora de fin es anterior a su inicio.
+        choice_single: Una encuesta de respuesta única admite exactamente una respuesta.
+        choice_range: El número de respuestas por persona no es válido.
+        choice_max: El máximo es mayor que el número de respuestas.
+        timezone_required: Elige una zona horaria para las respuestas de día y hora.
+        timezone_invalid: La zona horaria no es válida.
+        closes_in_past: La fecha de cierre debe estar en el futuro.
+        opens_after_close: La encuesta no puede abrirse después de cerrarse.
+        copy_same_subject: Las encuestas no se pueden copiar al mismo lugar.

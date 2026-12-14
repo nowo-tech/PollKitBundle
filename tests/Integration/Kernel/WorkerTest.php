@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 use function gc_collect_cycles;
 use function memory_get_usage;
-use function str_contains;
+use function preg_replace;
 
 /**
  * REQ-RUNTIME-002 / -003 (FrankenPHP worker, kernel reset off): one booted container answers 300 requests of three
@@ -63,7 +63,9 @@ final class WorkerTest extends KernelTestCase
             $html = (string) $this->get($kernel, '/polls/app.plan/plan-1/' . $hidden->value, $user)->getContent();
             $mine = $user === 'alice' ? 'Me' : 'You';
             self::assertStringContainsString('data-testid="poll-kit-voted"', $html, 'iteration ' . $i);
-            self::assertFalse(str_contains($html, $user === 'alice' ? 'bob' : 'alice'), 'iteration ' . $i . ': no other voter on a hidden poll');
+            // Random CSRF tokens / nonces may contain the other name by chance: compare the text without attribute values.
+            $text = (string) preg_replace('/="[^"]*"/', '=""', $html);
+            self::assertDoesNotMatchRegularExpression('/\\b' . ($user === 'alice' ? 'bob' : 'alice') . '\\b/', $text, 'iteration ' . $i . ': no other voter on a hidden poll');
             self::assertStringContainsString($mine, $html);
             $html = (string) $this->get($kernel, '/polls/app.plan/plan-1/' . $public->value, $user)->getContent();
             self::assertStringContainsString('data-testid="poll-kit-voters"', $html, 'iteration ' . $i . ': public poll names voters');

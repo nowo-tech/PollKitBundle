@@ -16,12 +16,12 @@ deptrac:
       collectors:
         - type: classLike
           value: '^Nowo\\PollKitBundle\\Application\\'
-    # UI: the console edge, the HTTP edge (controller, FormKit forms, route loader) and the security edge (guard,
+    # UI: the console edge, the HTTP edge (controller with its attribute routes, FormKit forms) and the security edge (guard,
     # voter, checkers, access event), inside Infrastructure\Symfony.
     - name: UI
       collectors:
         - type: classLike
-          value: '^Nowo\\PollKitBundle\\Infrastructure\\Symfony\\(Command|Security|Event|Controller|Form|Routing|Twig|Ui)\\'
+          value: '^Nowo\\PollKitBundle\\Infrastructure\\Symfony\\(Command|Security|Event|Controller|Form|Twig|Ui)\\'
     # DependencyInjection: the composition root (bundle class, configuration tree, service definitions, passes).
     - name: DependencyInjection
       collectors:

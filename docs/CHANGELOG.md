@@ -43,7 +43,16 @@ First release, planned as 0.1.0 (slice A of [CONTRACT.md](CONTRACT.md)).
 - **Pages** (opt-in `ui.enabled`): list, create, show, edit on UiKit scaffolds with FormKit forms, vote form, POST
   actions with no-JavaScript confirmation pages (each posts the poll version it showed: a stale page gets `POLL_004`),
   CSRF, rate limiter (`rate_limit.vote`), 404 / 403 / 409 / 422 answers (`X-Conflict-Code` `CONFLICT_001` or
-  `CONFLICT_002` when an attempt had committed), same-origin `return_to`.
+  `CONFLICT_002` when an attempt had committed; `Retry-After` on `CONFLICT_001` only), same-origin `return_to`. A
+  manager action or edit posted without a valid `version` is refused as stale (`POLL_004`) instead of running against
+  the current version. Drafts are shown to managers only.
+- **Routes** (REQ-SF-004): `#[Route]` attributes on `PollKitController`, imported with
+  `resource: '@NowoPollKitBundle/Resources/config/routes.php'` (recipe and demo updated; same names, paths, methods
+  and requirements under `ui.route_prefix`); the controller is never autoconfigured, and without `ui.enabled` every
+  page path answers 404. Replaces the pre-release `type: nowo_poll_kit` route loader.
+- **Templates** (REQ-UI-003): [TEMPLATES.md](TEMPLATES.md) (pages, scaffolds, blocks, overrides under
+  `templates/bundles/NowoPollKitBundle/`) and a page contract test on UiKit's `PageContractTestCase` for every page;
+  the poll card renders the theme slot attributes (`nowo_ui_attrs()`).
 - **Console**: `nowo:poll-kit:close-due`, `nowo:poll-kit:purge-subject`, `nowo:poll-kit:voter:forget`; the sweeps
   dispatch `access_check` per poll and skip what a listener denies (`ForgetResult::$skipped`).
 - **Requirements**: PHP 8.2–8.5, Symfony 7.4 / 8.x (CI on 7.4, 8.1 and 8.2), `ext-intl` (localized date labels), `twig/extra-bundle` + `twig/string-extra` (REQ-TWIG-004).

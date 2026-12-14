@@ -23,12 +23,13 @@ use Nowo\PollKitBundle\Tests\Fixtures\Host\AccessListener;
 use Nowo\PollKitBundle\Tests\Fixtures\Host\PlanAccessChecker;
 use Nowo\PollKitBundle\Tests\Support\TestDatabase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Throwable;
 
 /**
  * The bundle in real kernels (REQ-ARCH-001 standard and DDD hosts): defaults, deny by default, the build errors, the
- * bridges, the mapping registration and the route loader.
+ * bridges, the mapping registration and the pages' routes (no match without ui.enabled).
  */
 final class WiringTest extends KernelTestCase
 {
@@ -43,7 +44,8 @@ final class WiringTest extends KernelTestCase
         }
         $router = $this->container()->get('router');
         self::assertInstanceOf(RouterInterface::class, $router);
-        self::assertNull($router->getRouteCollection()->get('nowo_poll_kit_list'), 'no pages without ui.enabled');
+        $this->expectException(ResourceNotFoundException::class);
+        $router->match('/polls/app.plan/plan-1');
     }
 
     public function testUiWithoutCheckerFailsTheBuild(): void

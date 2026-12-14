@@ -61,7 +61,7 @@ DDD host that copies the DDL below into its own migrations sets `doctrine.regist
 
 The recipe (`.symfony/recipe/nowo-tech/poll-kit-bundle/0.1/`) registers `Nowo\PollKitBundle\NowoPollKitBundle` for
 all environments, copies `config/packages/nowo_poll_kit.yaml` (the defaults, commented) and
-`config/routes/nowo_poll_kit.yaml` (the route loader; no route is registered while `ui.enabled` is false) and prints
+`config/routes/nowo_poll_kit.yaml` (imports the pages' attribute routes; every page path answers 404 while `ui.enabled` is false) and prints
 the next steps: create the tables, write an access checker, turn the pages on. Without Flex, create the files
 yourself; every key is optional ([CONFIGURATION.md](CONFIGURATION.md)).
 
@@ -389,11 +389,13 @@ CREATE INDEX nowo_idx_poll_choice_option ON nowo_poll_choice (poll_id, option_id
 ```yaml
 # config/routes/nowo_poll_kit.yaml
 nowo_poll_kit:
-    resource: .
-    type: nowo_poll_kit
+    resource: '@NowoPollKitBundle/Resources/config/routes.php'
 ```
 
-With `ui.enabled: true` the loader adds, under `ui.route_prefix` (default `/polls`):
+The file only imports the `#[Route]` attributes of `PollKitController` (REQ-SF-004). The routes are opt-in: the bundle
+never autoconfigures its controller, so the host's `routing.controllers` import does not pick them up; without this
+import there are no pages. The paths start with `ui.route_prefix` (default `/polls`, read from a container parameter
+when the router is built); you may also add `prefix:` to the import (it goes in front of `ui.route_prefix`).
 
 | Route | Path | Methods |
 | --- | --- | --- |
@@ -407,6 +409,11 @@ With `ui.enabled: true` the loader adds, under `ui.route_prefix` (default `/poll
 `{id}` matches `[^/]{1,191}`: subject ids that contain a `/` cannot be addressed by the pages (the operations and
 the component accept them). Put the prefix behind your firewall, for example
 `- { path: '^/polls', roles: IS_AUTHENTICATED_FULLY }`; the bundle checks access on every action anyway.
+
+**`ui.enabled: false`**: the import stays valid and the routes are still listed by `debug:router`, but their `kind`
+requirement is the never-matching `(?!)` (container parameter `nowo_poll_kit.ui.kind_requirement`) and the controller
+service is not registered, so every page path answers 404. `tests/Integration/Kernel/RoutesTest.php` asserts the
+exact list above, the prefix, the 404 while the pages are off and that `routing.controllers` alone adds no route.
 
 ## First poll
 

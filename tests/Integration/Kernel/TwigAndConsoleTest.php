@@ -71,7 +71,8 @@ final class TwigAndConsoleTest extends KernelTestCase
             $alice = $this->page('alice', $mode);
             self::assertStringContainsString('<span id="can-create">no</span>', $alice);
             self::assertStringContainsString('data-testid="poll-kit-vote"', $alice);
-            self::assertStringContainsString('data-poll="' . $draft->value . '" data-status="draft"', $alice, 'members see a draft without the vote form');
+            // owner 2026-12-14: drafts managers-only
+            self::assertStringNotContainsString('data-poll="' . $draft->value . '"', $alice, 'members do not see a draft');
 
             $one = $this->page('alice', ($mode === '' ? '?' : $mode . '&') . 'poll=' . $id->value);
             self::assertStringContainsString('data-poll="' . $id->value . '"', $one);

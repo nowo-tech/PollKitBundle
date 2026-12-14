@@ -45,7 +45,6 @@ use Nowo\PollKitBundle\Infrastructure\Symfony\DependencyInjection\Compiler\CsrfP
 use Nowo\PollKitBundle\Infrastructure\Symfony\Form\BallotType;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Form\PollActionType;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Form\PollType;
-use Nowo\PollKitBundle\Infrastructure\Symfony\Routing\PollKitRouteLoader;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Security\ConfigurablePollAccessChecker;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Security\DenyAllPollAccessChecker;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Security\PollKitGuard;
@@ -244,8 +243,10 @@ final class ServiceDefinitions
     {
         $ui = $config['ui'];
         $container->setParameter(CsrfProtectionPass::UI_PARAMETER, $ui['enabled']);
-        // Always registered, so a routes import of type nowo_poll_kit stays valid while the pages are off (no route then).
-        $container->setDefinition(PollKitRouteLoader::class, (new Definition(PollKitRouteLoader::class, [$ui['enabled'] ? $ui['route_prefix'] : null, '%kernel.environment%']))->addTag('routing.loader'));
+        // Read by the controller's attribute routes (REQ-SF-004), always set so the routes import stays valid while the
+        // pages are off: then the kind requirement matches nothing and every page path answers 404.
+        $container->setParameter(PollKitController::ROUTE_PREFIX_PARAMETER, $ui['route_prefix']);
+        $container->setParameter(PollKitController::KIND_REQUIREMENT_PARAMETER, $ui['enabled'] ? PollKitController::KIND_REQUIREMENT : PollKitController::KIND_DISABLED);
         $twig = class_exists(Environment::class) && interface_exists(FormFactoryInterface::class) && class_exists(ListPage::class) && class_exists(FormKitConfig::class);
         if ($ui['enabled']) {
             Requirement::check(class_exists(Environment::class), 'nowo_poll_kit.ui.enabled needs twig/twig (symfony/twig-bundle).');
@@ -273,7 +274,7 @@ final class ServiceDefinitions
             new Reference(UiOptions::class),
             new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             $config['rate_limit']['vote'] !== null ? new Reference($config['rate_limit']['vote']) : null,
-        ]))->setPublic(true)->addTag('controller.service_arguments'));
+        ]))->setPublic(true)->setAutoconfigured(false)->addTag('controller.service_arguments'));
     }
 
     /**

@@ -135,10 +135,12 @@ nowo_poll_kit:
 
 ## Pages
 
-- `ui.enabled`: registers the routes (with the routes import of [INSTALLATION.md](INSTALLATION.md#routes-of-the-pages)),
-  the controller and the vote form of the component. Requires Twig, `symfony/form`, UiKit, FormKit, SecurityBundle
+- `ui.enabled`: turns on the routes imported from `@NowoPollKitBundle/Resources/config/routes.php`
+  ([INSTALLATION.md](INSTALLATION.md#routes-of-the-pages); without it they match nothing: 404), registers the
+  controller and the vote form of the component. Requires Twig, `symfony/form`, UiKit, FormKit, SecurityBundle
   (unless `allow_unauthenticated`), form CSRF protection and `security.access_checker`.
-- `ui.route_prefix`: the pages live at `{prefix}/{kind}/{id}`.
+- `ui.route_prefix`: the pages live at `{prefix}/{kind}/{id}` (the attribute routes read it from the container
+  parameter `nowo_poll_kit.ui.route_prefix`; a `prefix:` on the routes import goes in front of it).
 - `ui.layout`: the base layout of every page (your admin or app layout).
 
 ## Results cache

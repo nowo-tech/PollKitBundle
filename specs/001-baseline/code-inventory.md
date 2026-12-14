@@ -118,7 +118,6 @@ the translation catalogues). Audit command: `find src -type f | wc -l` → **144
 | `src/Infrastructure/Symfony/Form/FormProfile.php` | Pages | FR-UI-001, FR-UI-002 |
 | `src/Infrastructure/Symfony/Form/PollActionType.php` | Pages | FR-UI-001, FR-UI-002 |
 | `src/Infrastructure/Symfony/Form/PollType.php` | Pages | FR-UI-001, FR-UI-002 |
-| `src/Infrastructure/Symfony/Routing/PollKitRouteLoader.php` | Pages | FR-UI-001, FR-UI-002 |
 | `src/Infrastructure/Symfony/Security/ConfigurablePollAccessChecker.php` | Access | FR-ACCESS-001 |
 | `src/Infrastructure/Symfony/Security/DenyAllPollAccessChecker.php` | Access | FR-ACCESS-001 |
 | `src/Infrastructure/Symfony/Security/PollKitGuard.php` | Access | FR-ACCESS-002 |
@@ -136,6 +135,7 @@ the translation catalogues). Audit command: `find src -type f | wc -l` → **144
 | `src/Resources/config/doctrine/PollBallot.orm.xml` | Storage | FR-STORAGE-002 |
 | `src/Resources/config/doctrine/PollChoice.orm.xml` | Storage | FR-STORAGE-002 |
 | `src/Resources/config/doctrine/PollOption.orm.xml` | Storage | FR-STORAGE-002 |
+| `src/Resources/config/routes.php` | Pages | FR-UI-001, FR-UI-002 |
 | `src/Resources/translations/NowoPollKitBundle.ca.yaml` | Translations | FR-I18N-001 |
 | `src/Resources/translations/NowoPollKitBundle.de.yaml` | Translations | FR-I18N-001 |
 | `src/Resources/translations/NowoPollKitBundle.en.yaml` | Translations | FR-I18N-001 |

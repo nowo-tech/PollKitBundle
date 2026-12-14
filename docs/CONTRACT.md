@@ -22,8 +22,8 @@ Accepted contract; deviations in 0.1.0:
 - **Console access**: `forgetVoter()` and `closeDue()` dispatch `nowo_poll_kit.access_check` per poll; a denied
   poll is skipped (its ballot stays / it stays open; `ForgetResult::$skipped` counts erasure skips) instead of failing
   the whole sweep. Console messages are English only.
-- **Conflicts on the pages**: 409 with `X-Conflict-Code` `CONFLICT_001`, or `CONFLICT_002` when the conflict reports
-  `committed`; `Idempotency-Key` and `ETag` arrive with the 0.2.0 API.
+- **Conflicts on the pages**: 409 with `X-Conflict-Code` `CONFLICT_001` (with `Retry-After`), or `CONFLICT_002`
+  (no `Retry-After`: reload) when the conflict reports `committed`; `Idempotency-Key` and `ETag` arrive with the 0.2.0 API.
 - **`copySubject()`** keeps `created_by` of the source poll; copies are open with dates cleared and no ballots.
 - **Create page**: multiple choice asks for the maximum only (minimum 1); the PHP API accepts any `min`.
 - **Pages**: subject ids containing `/` cannot be addressed (route requirement `[^/]{1,191}`).
@@ -257,7 +257,7 @@ VoterRef, createdAt, updatedAt, version: int, options: list<PollOption> (2–max
 | `POLL_006` | Limit reached (polls per subject, options) | 422 |
 | not found / not visible | Unknown poll, subject not resolvable, `View` denied | 404 |
 | access | Visible but action denied | 403 |
-| `CONFLICT_001` / `CONFLICT_002` | Transient DB contention (REQ-RUNTIME-003 rule 6) | 409 + `Retry-After` / `X-Conflict-Code` |
+| `CONFLICT_001` / `CONFLICT_002` | Transient DB contention (REQ-RUNTIME-003 rule 6) | 409 + `X-Conflict-Code` (`Retry-After` on `CONFLICT_001` only) |
 
 Hosts map codes to their own problem shape (the first consumer app: 410 when the plan is closed for good is the host's decision,
 taken before calling the bundle).

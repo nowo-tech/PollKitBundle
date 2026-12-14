@@ -133,7 +133,10 @@ entity manager.
 
 - `PollKitController` (registered only with `ui.enabled`) renders UiKit list / form / show scaffolds and FormKit forms
   (`PollType`, `BallotType`, `PollActionType`), maps exceptions to 404 / 403 / 409 / 422 and redirects with 303.
-- `PollKitRouteLoader` (type `nowo_poll_kit`) adds the routes under `ui.route_prefix` only when the pages are on.
+- The routes are `#[Route]` attributes on `PollKitController` (REQ-SF-004), imported by the host through
+  `@NowoPollKitBundle/Resources/config/routes.php`; the path starts with the `ui.route_prefix` container parameter and
+  the `kind` requirement is a parameter that matches nothing while the pages are off (404). The controller is never
+  autoconfigured, so the host's `routing.controllers` import never picks the routes up.
 - `PollKitExtension` provides `nowo_poll_kit_poll()`, `nowo_poll_kit_subject_polls()`, `nowo_poll_kit_permission()`;
   `PollComponent` / `SubjectPollsComponent` are thin UX Twig components over the same rendering. `PollViewBuilder`,
   `DateLabels` and `OptionLines` prepare view data (zone labels, weekday names, option lines).

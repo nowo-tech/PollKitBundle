@@ -25,7 +25,8 @@ four foreign keys exist.
 ### Configuration
 
 Every key is optional. The recipe writes `config/packages/nowo_poll_kit.yaml` with the defaults commented and
-`config/routes/nowo_poll_kit.yaml`.
+`config/routes/nowo_poll_kit.yaml`, which imports `@NowoPollKitBundle/Resources/config/routes.php` (attribute routes;
+pre-release snapshots used a `type: nowo_poll_kit` route loader that no longer exists: replace that import).
 
 ### Access
 

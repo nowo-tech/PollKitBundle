@@ -22,7 +22,7 @@ and **Deptrac** are the normative proof alongside the prose.
 | --- | --- | --- |
 | Design contract | Domain model, ports, storage, operations, concurrency, results, access, events, audit, UI, security, configuration, worker design, tests, slices; 0.1.0 deviations in its header | [CONTRACT.md](CONTRACT.md) |
 | GitHub Spec Kit baseline | Feature spec (user scenarios, `FR-*`, `SC-*`, non-goals) and the 100 % code inventory of `src/` | [`specs/001-baseline/spec.md`](../specs/001-baseline/spec.md), [`specs/001-baseline/code-inventory.md`](../specs/001-baseline/code-inventory.md), manual in [SPEC-KIT.md](SPEC-KIT.md) |
-| Product behaviour | What integrating applications may rely on | [USAGE.md](USAGE.md), [CONFIGURATION.md](CONFIGURATION.md), [INSTALLATION.md](INSTALLATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [CONCURRENCY.md](CONCURRENCY.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md) |
+| Product behaviour | What integrating applications may rely on | [USAGE.md](USAGE.md), [TEMPLATES.md](TEMPLATES.md), [CONFIGURATION.md](CONFIGURATION.md), [INSTALLATION.md](INSTALLATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [CONCURRENCY.md](CONCURRENCY.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md) |
 | Traceability anchors | Stable `REQ-*` ids in the Makefile and CI, so PRs and issues can cite tooling behaviour | [Requirement identifiers](#requirement-identifiers) |
 | Change management | Consumer-facing deltas | [CHANGELOG.md](CHANGELOG.md), [UPGRADING.md](UPGRADING.md), [RELEASE.md](RELEASE.md) |
 
@@ -125,6 +125,6 @@ request that adds, moves or removes a source file.
 ## See also
 
 - [GitHub Spec Kit](SPEC-KIT.md) · [Baseline spec](../specs/001-baseline/spec.md)
-- [Usage](USAGE.md) · [Configuration](CONFIGURATION.md) · [Installation](INSTALLATION.md)
+- [Usage](USAGE.md) · [Templates](TEMPLATES.md) · [Configuration](CONFIGURATION.md) · [Installation](INSTALLATION.md)
 - [Contributing](CONTRIBUTING.md) · [Release](RELEASE.md)
 - [Demo with FrankenPHP](DEMO-FRANKENPHP.md) · [FrankenPHP worker audit](FRANKENPHP-WORKER-AUDIT.md)

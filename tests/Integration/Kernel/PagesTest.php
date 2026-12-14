@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\DomCrawler\Field\FormField;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -252,6 +253,81 @@ final class PagesTest extends KernelTestCase
         self::assertStringContainsString('changed', $page->text());
     }
 
+    /**
+     * QPA-8: a manager action whose posted version is missing or not a number is refused as stale (POLL_004), never
+     * run against the current version.
+     */
+    public function testActionWithoutAValidVersionIsStale(): void
+    {
+        $this->start();
+        $id    = $this->poll();
+        $owner = $this->client('owner');
+        foreach ([null, '', 'abc', '-1', '1.0'] as $posted) {
+            $form = $owner->request('GET', sprintf('%s/%s/close', self::BASE, $id->value))->filter('main form.nowo-ui-action__form')->form();
+            if ($posted === null) {
+                $form->remove('version');
+            } else {
+                $field = $form->get('version');
+                self::assertInstanceOf(FormField::class, $field);
+                $field->setValue($posted);
+            }
+            $owner->submit($form);
+            self::assertSame(303, $owner->getResponse()->getStatusCode());
+            self::assertSame(PollStatus::Open, $this->pollStatus($id), 'version ' . ($posted ?? 'missing'));
+            $page = $owner->request('GET', self::BASE . '/' . $id->value);
+            self::assertStringContainsString('changed', $page->text(), 'version ' . ($posted ?? 'missing'));
+        }
+    }
+
+    /**
+     * QPA-8: the edit form refuses a missing or invalid version with the stale message (409), nothing saved.
+     */
+    public function testEditWithoutAValidVersionIsStale(): void
+    {
+        $this->start();
+        $id    = $this->poll();
+        $owner = $this->client('owner');
+        foreach ([null, '', 'x1'] as $posted) {
+            $form = $owner->request('GET', sprintf('%s/%s/edit', self::BASE, $id->value))->filter('form')->form();
+            if ($posted === null) {
+                $form->remove('poll_kit_poll[version]');
+            } else {
+                $field = $form->get('poll_kit_poll[version]');
+                self::assertInstanceOf(FormField::class, $field);
+                $field->setValue($posted);
+            }
+            $owner->submit($form, ['poll_kit_poll[question]' => 'Renamed?']);
+            self::assertSame(409, $owner->getResponse()->getStatusCode(), 'version ' . ($posted ?? 'missing'));
+            self::assertStringContainsString('changed', (string) $owner->getResponse()->getContent());
+        }
+        $show = $owner->request('GET', self::BASE . '/' . $id->value);
+        self::assertStringNotContainsString('Renamed?', $show->filter('h1')->text());
+    }
+
+    /**
+     * Owner decision: a draft is visible to the poll's managers only.
+     */
+    public function testDraftsAreForManagersOnly(): void
+    {
+        $this->start();
+        $draft = $this->poll(draft: true);
+        $open  = $this->poll();
+        $owner = $this->client('owner');
+        $owner->request('GET', self::BASE . '/' . $draft->value);
+        self::assertSame(200, $owner->getResponse()->getStatusCode());
+        $list = $owner->request('GET', self::BASE);
+        self::assertCount(2, $list->filter('[data-testid="poll-kit-row"]'));
+
+        $alice = $this->client('alice');
+        // owner 2026-12-14: drafts managers-only
+        $alice->request('GET', self::BASE . '/' . $draft->value);
+        self::assertSame(404, $alice->getResponse()->getStatusCode(), 'members do not see a draft');
+        $list = $alice->request('GET', self::BASE);
+        $rows = $list->filter('[data-testid="poll-kit-row"]');
+        self::assertCount(1, $rows, 'a draft is absent from a member\'s list');
+        self::assertStringContainsString($open->value, (string) $rows->attr('href'));
+    }
+
     public function testCsrfIsRequired(): void
     {
         $this->start();
@@ -423,7 +499,8 @@ final class PagesTest extends KernelTestCase
             $owner->request('GET', self::BASE . '/' . $id->value);
             self::assertSame(409, $owner->getResponse()->getStatusCode());
             self::assertSame($code, $owner->getResponse()->headers->get('X-Conflict-Code'));
-            self::assertSame('2', $owner->getResponse()->headers->get('Retry-After'));
+            // QPA-7: only CONFLICT_001 invites a retry; CONFLICT_002 (already committed) must reload instead.
+            self::assertSame($committed ? null : '2', $owner->getResponse()->headers->get('Retry-After'), $code);
         }
         $this->listener()->throw = null;
     }

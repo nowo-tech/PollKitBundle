@@ -351,7 +351,7 @@ translation key (`messageKey()`); messages are static.
 | `LimitReachedException` | `POLL_006` | Options per poll or polls per subject | 422 |
 | `PollNotFoundException` | `NOT_FOUND` | Unknown, invisible, outside the allowed kinds | 404 |
 | `AccessDeniedException` | `ACCESS_DENIED` | Visible but the action is denied | 403 |
-| `ConcurrencyConflict` (transaction-contract) | `CONFLICT_001` (`CONFLICT_002` when `committed`) | Contention survived the replays | 409 + `Retry-After` |
+| `ConcurrencyConflict` (transaction-contract) | `CONFLICT_001` (`CONFLICT_002` when `committed`) | Contention survived the replays | 409 (+ `Retry-After` for `CONFLICT_001` only) |
 
 Malformed ids (`new PollId('x')`, a bad subject kind) throw `InvalidValueException` (an `InvalidArgumentException`);
 the pages answer 404.
@@ -406,13 +406,16 @@ With `ui.enabled`, under `ui.route_prefix`:
   on GET (the no-JavaScript path of UiKit's confirm dialog), the action on POST.
 
 No user → the firewall's entry point; unknown or invisible subject or poll, or a poll under another subject → 404;
-action denied → 403; contention → 409 with `Retry-After` and `X-Conflict-Code`; invalid form → 422; after a POST a
+action denied → 403; contention → 409 with `X-Conflict-Code` (`Retry-After` only for `CONFLICT_001`:
+`CONFLICT_002` means part of the change was saved, so reload instead of retrying); a manager action or edit posted
+without a valid `version` → stale (`POLL_004`), never applied to the current version; invalid form → 422; after a POST a
 303 redirect to `return_to` (same-origin paths only) or to the poll. Every answer is `Cache-Control: no-store, private`.
 
 ## Overriding templates
 
 Copy the file to `templates/bundles/NowoPollKitBundle/<path>`; your copy wins. Prefer `ui.layout` and the UiKit
-blocks over a full copy, so bundle upgrades keep shipping UI fixes.
+blocks over a full copy, so bundle upgrades keep shipping UI fixes. [TEMPLATES.md](TEMPLATES.md) lists every page,
+its scaffold, view model and blocks, and the page contract.
 
 | Path | Used by |
 | --- | --- |

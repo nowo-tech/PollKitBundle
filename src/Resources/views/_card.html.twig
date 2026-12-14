@@ -8,14 +8,14 @@
 -#}
 {%- set _b = 'NowoPollKitBundle' -%}
 {%- set _d = 'NowoPollKitBundle' -%}
-<section class="{{ nowo_ui_class('card', _b) }} nowo-poll-kit-card" aria-labelledby="poll-kit-q-{{ poll.id }}" data-testid="poll-kit-card" data-poll="{{ poll.id }}" data-status="{{ poll.status }}">
-    <header class="{{ nowo_ui_class('card_header', _b) }}">
-        <h2 id="poll-kit-q-{{ poll.id }}" class="{{ nowo_ui_class('card_title', _b) }}">
+<section class="{{ nowo_ui_class('card', _b) }} nowo-poll-kit-card"{{ nowo_ui_attrs('card', _b) }} aria-labelledby="poll-kit-q-{{ poll.id }}" data-testid="poll-kit-card" data-poll="{{ poll.id }}" data-status="{{ poll.status }}">
+    <header class="{{ nowo_ui_class('card_header', _b) }}"{{ nowo_ui_attrs('card_header', _b) }}>
+        <h2 id="poll-kit-q-{{ poll.id }}" class="{{ nowo_ui_class('card_title', _b) }}"{{ nowo_ui_attrs('card_title', _b) }}>
             {%- if poll.show_url and not (on_page|default(false)) %}<a href="{{ poll.show_url }}">{{ poll.question }}</a>{% else %}{{ poll.question }}{% endif -%}
         </h2>
-        <span class="{{ nowo_ui_class('badge_' ~ poll.tone, _b) }}" data-testid="poll-kit-status">{{ ('poll_kit.status.' ~ poll.status)|trans({}, _d) }}</span>
+        <span class="{{ nowo_ui_class('badge_' ~ poll.tone, _b) }}"{{ nowo_ui_attrs('badge_' ~ poll.tone, _b) }} data-testid="poll-kit-status">{{ ('poll_kit.status.' ~ poll.status)|trans({}, _d) }}</span>
     </header>
-    <div class="{{ nowo_ui_class('card_body', _b) }}">
+    <div class="{{ nowo_ui_class('card_body', _b) }}"{{ nowo_ui_attrs('card_body', _b) }}>
         {% if poll.description %}<p class="nowo-poll-kit-card__description">{{ poll.description|nl2br }}</p>{% endif %}
         <p class="{{ nowo_ui_class('muted', _b) }}" data-testid="poll-kit-meta">
             {%- if poll.multiple -%}
@@ -69,7 +69,7 @@
         {% endif %}
     </div>
     {% if actions is not empty %}
-        <footer class="{{ nowo_ui_class('card_footer', _b) }}">
+        <footer class="{{ nowo_ui_class('card_footer', _b) }}"{{ nowo_ui_attrs('card_footer', _b) }}>
             <div class="{{ nowo_ui_class('toolbar', _b) }}" data-testid="poll-kit-actions">
                 {% for action in actions %}
                     {{ include(nowo_ui_partial('action', _b), {action: action, context: 'toolbar', bundle: _b}, false) }}

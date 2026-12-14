@@ -137,6 +137,7 @@ Repository root/
     ├── SPEC-DRIVEN-DEVELOPMENT.md   # Product behavior + REQ-* traceability
     ├── SPEC-KIT.md                  # This manual
     ├── USAGE.md                     # Integrator usage
+    ├── TEMPLATES.md                 # Pages, templates, overrides, page contract
     └── CONFIGURATION.md             # Integrator configuration
 ```
 

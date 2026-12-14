@@ -13,6 +13,7 @@ use Nowo\PollKitBundle\Tests\Fixtures\Application\MapSubjectResolver;
 use Nowo\PollKitBundle\Tests\Fixtures\Application\RecordingAuditSink;
 use Nowo\PollKitBundle\Tests\Fixtures\Host\AccessListener;
 use Nowo\PollKitBundle\Tests\Fixtures\Host\PlanAccessChecker;
+use Nowo\PollKitBundle\Tests\Fixtures\Kernel\RecordPagesPass;
 use Nowo\PollKitBundle\Tests\Fixtures\Kernel\TwigFormPass;
 use Nowo\PollKitBundle\Tests\Support\TestDatabase;
 use Nowo\RelativeTimeBundle\NowoRelativeTimeBundle;
@@ -60,7 +61,7 @@ final class TestKernel extends Kernel
 
     /**
      * @param array<string, mixed> $bundleConfig `nowo_poll_kit` configuration (merged over the host defaults)
-     * @param array<string, bool> $features ui, security (SecurityBundle only), no_csrf, auditkit (synthetic recorder), no_relative_time, no_component, rate_limit, no_debug (worker memory test)
+     * @param array<string, bool> $features ui, security (SecurityBundle only), record_pages (page contract), routing_controllers (REQ-SF-004 rule 7), no_csrf, auditkit (synthetic recorder), no_relative_time, no_component, rate_limit, no_debug (worker memory test)
      * @param 'ddd'|'standard' $host
      */
     public function __construct(
@@ -110,7 +111,13 @@ final class TestKernel extends Kernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->import('.', 'nowo_poll_kit');
+        if ($this->feature('routing_controllers')) {
+            // REQ-SF-004 rule 7: a host whose routing is only the autoconfigured controllers gets no bundle route.
+            $routes->import('routing.controllers', 'routing.controllers');
+
+            return;
+        }
+        $routes->import('@NowoPollKitBundle/Resources/config/routes.php');
         if ($this->feature('ui') || $this->feature('twig')) {
             $routes->add('host_page', '/host/{kind}/{id}')->controller(HostPageController::class);
         }
@@ -119,6 +126,9 @@ final class TestKernel extends Kernel
     protected function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new TwigFormPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 100);
+        if ($this->feature('record_pages')) {
+            $container->addCompilerPass(new RecordPagesPass());
+        }
         $container->register('clock', MockClock::class)->setArguments(['2026-12-13 10:00:00', 'UTC'])->setPublic(true);
         $container->register('logger', NullLogger::class)->setPublic(true);
         $container->register('test.audit', RecordingAuditSink::class)->setPublic(true);

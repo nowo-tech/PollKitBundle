@@ -23,6 +23,7 @@ use Nowo\PollKitBundle\Domain\Exception\InvalidPollException;
 use Nowo\PollKitBundle\Domain\Exception\InvalidValueException;
 use Nowo\PollKitBundle\Domain\Exception\PollKitException;
 use Nowo\PollKitBundle\Domain\Exception\PollNotFoundException;
+use Nowo\PollKitBundle\Domain\Exception\StaleVersionException;
 use Nowo\PollKitBundle\Domain\Model\ActorRef;
 use Nowo\PollKitBundle\Domain\Model\ChoiceRule;
 use Nowo\PollKitBundle\Domain\Model\PollId;
@@ -56,6 +57,7 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException as SecurityAccessDenied;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -66,7 +68,6 @@ use function ctype_digit;
 use function in_array;
 use function is_array;
 use function is_int;
-use function is_numeric;
 use function is_string;
 use function max;
 use function str_starts_with;
@@ -78,14 +79,46 @@ use function strstr;
  * the POST actions (withdraw, open, close, reopen, reset, delete) with a GET confirmation page for browsers without
  * JavaScript.
  *
+ * Routes (REQ-SF-004): attribute routes imported by the host through `@NowoPollKitBundle/Resources/config/routes.php`.
+ * The base path is `%nowo_poll_kit.ui.route_prefix%/{kind}/{id}` (the `ui.route_prefix` parameter, default `/polls`;
+ * the import may add its own `prefix:`). The `kind` requirement is the `nowo_poll_kit.ui.kind_requirement` parameter:
+ * the subject kind pattern with `ui.enabled`, the never-matching `(?!)` without it, so every page path answers 404
+ * while the pages are off (and the controller service is not registered then). The controller service is never
+ * autoconfigured, so no route reaches the host without that import (REQ-SF-004 rule 7).
+ *
  * Every action starts with the guard: no user ⇒ the firewall's entry point (302 / 401) unless
  * `allow_unauthenticated` (read pages only); unknown or invisible subject / poll, or a poll under another subject ⇒
  * 404; action denied ⇒ 403. Every POST is a FormKit form with the `nowo_poll_kit` CSRF token; after a POST the page
  * redirects (303) to `return_to` when it is a same-origin path, else to the poll. Messages are static translations,
  * never a submitted value. Stateless (worker safe).
  */
+#[Route(
+    path: '%nowo_poll_kit.ui.route_prefix%/{kind}/{id}',
+    requirements: ['kind' => '%nowo_poll_kit.ui.kind_requirement%', 'id' => self::ID_REQUIREMENT, 'poll' => self::POLL_REQUIREMENT, 'action' => self::ACTION_REQUIREMENT],
+)]
 final readonly class PollKitController
 {
+    /** Container parameter of the base path (`ui.route_prefix`), read by the route attributes. */
+    public const ROUTE_PREFIX_PARAMETER = 'nowo_poll_kit.ui.route_prefix';
+
+    /** Container parameter of the `kind` requirement (KIND_REQUIREMENT, or KIND_DISABLED without `ui.enabled`). */
+    public const KIND_REQUIREMENT_PARAMETER = 'nowo_poll_kit.ui.kind_requirement';
+
+    /** Route parameter `kind` while the pages are on (a subject kind). */
+    public const KIND_REQUIREMENT = '[a-z][a-z0-9_.]{0,63}';
+
+    /** Route parameter `kind` while the pages are off: matches nothing, so every page path is a 404. */
+    public const KIND_DISABLED = '(?!)';
+
+    /** Route parameter `id` (a subject id without `/`). */
+    public const ID_REQUIREMENT = '[^/]{1,191}';
+
+    /** Route parameter `poll` (a lowercase UUID). */
+    public const POLL_REQUIREMENT = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
+    /** Route parameter `action` (PollViewBuilder::ACTIONS). */
+    public const ACTION_REQUIREMENT = 'withdraw|open|close|reopen|reset|delete';
+
     /**
      * Builds the controller.
      */
@@ -107,6 +140,7 @@ final readonly class PollKitController
     /**
      * `GET {prefix}/{kind}/{id}`: the subject's polls, newest first.
      */
+    #[Route('', name: PollViewBuilder::ROUTE_LIST, methods: ['GET'])]
     public function list(Request $request, string $kind, string $id): Response
     {
         return $this->handle(function () use ($request, $kind, $id): Response {
@@ -156,6 +190,7 @@ final readonly class PollKitController
     /**
      * `GET|POST {prefix}/{kind}/{id}/new`: the create form (`Create` on the subject).
      */
+    #[Route('/new', name: PollViewBuilder::ROUTE_CREATE, methods: ['GET', 'POST'])]
     public function create(Request $request, string $kind, string $id): Response
     {
         return $this->handle(function () use ($request, $kind, $id): Response {
@@ -218,6 +253,7 @@ final readonly class PollKitController
     /**
      * `GET {prefix}/{kind}/{id}/{poll}`: the poll page.
      */
+    #[Route('/{poll}', name: PollViewBuilder::ROUTE_SHOW, methods: ['GET'])]
     public function show(Request $request, string $kind, string $id, string $poll): Response
     {
         return $this->handle(function () use ($request, $kind, $id, $poll): Response {
@@ -246,6 +282,7 @@ final readonly class PollKitController
     /**
      * `GET|POST {prefix}/{kind}/{id}/{poll}/edit`: the edit form (`Manage`; Q-PK-5 rules after the first ballot).
      */
+    #[Route('/{poll}/edit', name: PollViewBuilder::ROUTE_EDIT, methods: ['GET', 'POST'])]
     public function edit(Request $request, string $kind, string $id, string $poll): Response
     {
         return $this->handle(function () use ($request, $kind, $id, $poll): Response {
@@ -289,7 +326,7 @@ final readonly class PollKitController
                             $options === null ? null : $this->choiceRule($data, count($options)),
                             $options,
                             OptionLines::parse($current->optionKind, $this->text($data, 'add_options')),
-                            is_numeric($version) ? (int) $version : null,
+                            $this->version($version),
                         ), $actor);
                         $this->flash($request, 'success', 'poll_kit.flash.saved');
 
@@ -321,6 +358,7 @@ final readonly class PollKitController
     /**
      * `POST {prefix}/{kind}/{id}/{poll}/vote`: casts or replaces the viewer's ballot, then back to `return_to`.
      */
+    #[Route('/{poll}/vote', name: PollViewBuilder::ROUTE_VOTE, methods: ['POST'])]
     public function vote(Request $request, string $kind, string $id, string $poll): Response
     {
         return $this->handle(function () use ($request, $kind, $id, $poll): Response {
@@ -364,6 +402,7 @@ final readonly class PollKitController
     /**
      * `GET|POST {prefix}/{kind}/{id}/{poll}/{action}`: the confirmation page (GET) or the action (POST).
      */
+    #[Route('/{poll}/{action}', name: PollViewBuilder::ROUTE_ACTION, methods: ['GET', 'POST'])]
     public function action(Request $request, string $kind, string $id, string $poll, string $action): Response
     {
         return $this->handle(function () use ($request, $kind, $id, $poll, $action): Response {
@@ -380,17 +419,19 @@ final readonly class PollKitController
                 return $this->confirmPage($request, $details, $action, $back);
             }
             $form = $this->views->actionForm();
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
+            // Submitted explicitly: a nameless form whose only posted field is the CSRF token (no `version`) would
+            // otherwise count as not submitted; a missing version must reach the stale check below (QPA-8).
+            $form->submit($request->request->all());
+            if (!$form->isValid()) {
                 $this->flash($request, 'error', 'poll_kit.flash.invalid');
 
                 return new RedirectResponse($back, Response::HTTP_SEE_OTHER);
             }
-            $pollId  = $details->poll->id;
-            $data    = $form->getData();
-            $posted  = is_array($data) && is_string($data['version'] ?? null) ? $data['version'] : '';
-            $version = ctype_digit($posted) ? (int) $posted : $details->poll->version;
+            $pollId = $details->poll->id;
             try {
+                // A manager action without a valid posted version is refused as stale (POLL_004), never run against
+                // the current version; withdraw is the viewer's own ballot and carries no version.
+                $version = $action === 'withdraw' ? 0 : $this->version($this->text($this->data($form), 'version'));
                 match ($action) {
                     'withdraw' => $this->operations->withdraw($pollId, $actor),
                     'open'     => $this->operations->open($pollId, $actor, $version),
@@ -498,7 +539,13 @@ final readonly class PollKitController
             // CONFLICT_002: an attempt had already committed, so a blind retry may repeat it (the page must be reloaded).
             $code = $e->committed ? 'CONFLICT_002' : 'CONFLICT_001';
 
-            return new Response($this->trans('poll_kit.error.' . $code), Response::HTTP_CONFLICT, ['Retry-After' => (string) $e->retryAfterSeconds(), 'X-Conflict-Code' => $code, 'Cache-Control' => 'no-store, private']);
+            $headers = ['X-Conflict-Code' => $code, 'Cache-Control' => 'no-store, private'];
+            if (!$e->committed) {
+                // Only CONFLICT_001 invites a retry; CONFLICT_002 must reload the page instead (QPA-7).
+                $headers['Retry-After'] = (string) $e->retryAfterSeconds();
+            }
+
+            return new Response($this->trans('poll_kit.error.' . $code), Response::HTTP_CONFLICT, $headers);
         }
     }
 
@@ -509,6 +556,21 @@ final readonly class PollKitController
     {
         return PollViewBuilder::safeReturn($request->query->get('return_to'))
             ?? $this->views->url(PollViewBuilder::ROUTE_SHOW, $details->poll->subject, ['poll' => $details->poll->id->value]);
+    }
+
+    /**
+     * The posted poll version: digits only, else the page is treated as stale (QPA-8: a missing or forged version
+     * never falls back to the current one).
+     *
+     * @throws StaleVersionException
+     */
+    private function version(string $posted): int
+    {
+        if (!ctype_digit($posted)) {
+            throw new StaleVersionException();
+        }
+
+        return (int) $posted;
     }
 
     /**

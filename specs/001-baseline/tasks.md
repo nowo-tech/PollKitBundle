@@ -50,7 +50,7 @@
 - [x] T062 Security matrix over HTTP (`PagesTest`): routes × profiles → 401 / 403 / 404 / 405 / 200, look-alike ids,
   CSRF, stale versions, rate limit, hidden voter ids absent from the HTML (SC-004, SC-005)
 - [x] T063 Worker test (`WorkerTest`): one kernel, 300 requests of three users, both voter policies, flat memory (SC-007)
-- [x] T064 Functional suites on the standard and DDD host kernels (`WiringTest`, `TwigAndConsoleTest`), Quedamos P-03
+- [x] T064 Functional suites on the standard and DDD host kernels (`WiringTest`, `TwigAndConsoleTest`), first consumer app scenario
   scenario (`OperationsTest`)
 - [x] T065 Layer rules enforced by `composer deptrac` with `--fail-on-uncovered` (no separate `tests/Architecture`)
 - [x] T066 MySQL 9.7 job in the CI database matrix

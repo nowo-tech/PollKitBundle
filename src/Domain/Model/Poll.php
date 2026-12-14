@@ -164,7 +164,7 @@ final readonly class Poll
     }
 
     /**
-     * A copy for another subject (Quedamos Q-09): new ids, open, dates cleared, version 1.
+     * A copy for another subject (first consumer app): new ids, open, dates cleared, version 1.
      *
      * @param list<PollOption> $options the copied options with new ids
      */

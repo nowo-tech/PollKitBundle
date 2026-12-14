@@ -17,7 +17,7 @@
 | A | 0.1.0 | Domain, operations, queries, DBAL store, access pattern, Twig component, opt-in pages, console, AuditKit and RelativeTime bridges, demo | Immediate (voting integrity, access) |
 | B | 0.2.0 | JSON API, Stimulus widget, NotifyKit, ChatKit and Scheduler bridges, Playwright e2e | Immediate (new API) |
 | C | 0.3.0 | Poll templates, CSV export of results, availability grid | Batched |
-| — | 1.0.0 | Stable API after the first host (Quedamos) ships | Immediate |
+| — | 1.0.0 | Stable API after the first host (the first consumer app) ships | Immediate |
 
 ## 0.1.0: polls, ballots, component and pages
 
@@ -52,7 +52,7 @@ See [CHANGELOG.md](CHANGELOG.md#unreleased). Still open before the tag:
 
 ## Road to 1.0.0
 
-- First host in production (Quedamos coordination slice), API stable for two minors.
+- First host in production (the first consumer app), API stable for two minors.
 - `bundle-req-audit` at 100 %, REQ-SEC-004 audit of the 1.0 surface.
 - Remove deprecations collected during 0.x; document every change in [UPGRADING.md](UPGRADING.md).
 

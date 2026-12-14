@@ -38,7 +38,7 @@ This bundle is **FrankenPHP worker mode friendly**.
 
 ## Features
 
-- **Subjects**: polls attach to `SubjectRef(kind, id)` (`quedamos.plan`, `chat.conversation`, `wiki.page`, …); ids are
+- **Subjects**: polls attach to `SubjectRef(kind, id)` (`app.plan`, `chat.conversation`, `wiki.page`, …); ids are
   opaque host ids compared byte for byte (`Bob` never matches `bob ` or a look-alike), an optional
   `allowed_subject_kinds` allow-list and a host **subject resolver** that answers 404 for unknown or invisible subjects.
 - **Options**: `text`, `date` (a calendar day, no zone) or `datetime` (a UTC instant with an optional end, shown in

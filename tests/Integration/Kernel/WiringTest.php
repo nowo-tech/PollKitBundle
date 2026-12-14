@@ -37,7 +37,7 @@ final class WiringTest extends KernelTestCase
         $this->boot(['security' => ['access_checker' => null]]);
         self::assertInstanceOf(DenyAllPollAccessChecker::class, $this->container()->get(PollAccessCheckerInterface::class));
         try {
-            $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Web));
+            $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Web));
             self::fail('deny by default');
         } catch (PollNotFoundException) {
         }
@@ -67,7 +67,7 @@ final class WiringTest extends KernelTestCase
         $this->boot([], [], 'ddd');
         self::assertInstanceOf(PlanAccessChecker::class, $this->container()->get(PollAccessCheckerInterface::class));
         $owner = new ActorRef('owner', Channel::Host);
-        $id    = $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', 'plan-1'), 'Where?', [OptionInput::text('A'), OptionInput::text('B')]), $owner);
+        $id    = $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', 'plan-1'), 'Where?', [OptionInput::text('A'), OptionInput::text('B')]), $owner);
         $alice = new ActorRef('alice', Channel::Host);
         $poll  = $this->queries()->show($id, $alice)->poll;
         $this->operations()->vote($id, [$poll->options[0]->id], $alice);
@@ -82,7 +82,7 @@ final class WiringTest extends KernelTestCase
         } catch (PollNotFoundException) {
         }
         try {
-            $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', 'gone'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), $owner);
+            $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', 'gone'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), $owner);
             self::fail('unknown subject');
         } catch (PollNotFoundException) {
         }
@@ -107,7 +107,7 @@ final class WiringTest extends KernelTestCase
         $this->boot(['results' => ['cache_pool' => 'cache.app', 'cache_ttl' => 10], 'table_prefix' => 'acme_']);
         $this->listener()->grant = ['owner', 'alice'];
         $alice                   = new ActorRef('alice', Channel::Host);
-        $id                      = $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Host));
+        $id                      = $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Host));
         $this->operations()->vote($id, [$this->queries()->show($id, $alice)->poll->options[0]->id], $alice);
         self::assertSame(1, $this->queries()->results($id, $alice)->tally->ballots);
         $this->connection()->executeStatement('DELETE FROM acme_poll_choice');
@@ -124,7 +124,7 @@ final class WiringTest extends KernelTestCase
         self::assertInstanceOf(AuditKitPollAuditSink::class, $this->container()->get(PollAuditSinkInterface::class));
         self::assertInstanceOf(RelativeTimeBridge::class, $this->container()->get(RelativeTimeInterface::class));
         $this->listener()->grant = ['owner'];
-        $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Host));
+        $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', 'plan-1'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), new ActorRef('owner', Channel::Host));
     }
 
     private function listener(): AccessListener

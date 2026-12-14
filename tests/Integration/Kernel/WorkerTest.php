@@ -35,7 +35,7 @@ final class WorkerTest extends KernelTestCase
         $this->boot([], ['ui' => true, 'no_debug' => true]);
         $listener = $this->container()->get('test.access_listener');
         self::assertInstanceOf(AccessListener::class, $listener);
-        $subject         = new SubjectRef('quedamos.plan', 'plan-1');
+        $subject         = new SubjectRef('app.plan', 'plan-1');
         $listener->grant = ['owner', 'alice', 'bob'];
         $public          = $this->operations()->create(new CreatePoll($subject, 'Where?', [OptionInput::text('Pizza'), OptionInput::text('Sushi')]), new ActorRef('owner', Channel::Host));
         $hidden          = $this->operations()->create(new CreatePoll($subject, 'Who pays?', [OptionInput::text('Me'), OptionInput::text('You')], voterVisibility: VoterVisibility::Hidden), new ActorRef('owner', Channel::Host));
@@ -57,15 +57,15 @@ final class WorkerTest extends KernelTestCase
             }
             $user = ['alice', 'bob', 'carol'][$i % 3];
             if ($user === 'carol') {
-                self::assertSame(404, $this->get($kernel, '/polls/quedamos.plan/plan-1/' . $public->value, $user)->getStatusCode(), 'iteration ' . $i);
+                self::assertSame(404, $this->get($kernel, '/polls/app.plan/plan-1/' . $public->value, $user)->getStatusCode(), 'iteration ' . $i);
                 continue;
             }
-            $html = (string) $this->get($kernel, '/polls/quedamos.plan/plan-1/' . $hidden->value, $user)->getContent();
+            $html = (string) $this->get($kernel, '/polls/app.plan/plan-1/' . $hidden->value, $user)->getContent();
             $mine = $user === 'alice' ? 'Me' : 'You';
             self::assertStringContainsString('data-testid="poll-kit-voted"', $html, 'iteration ' . $i);
             self::assertFalse(str_contains($html, $user === 'alice' ? 'bob' : 'alice'), 'iteration ' . $i . ': no other voter on a hidden poll');
             self::assertStringContainsString($mine, $html);
-            $html = (string) $this->get($kernel, '/polls/quedamos.plan/plan-1/' . $public->value, $user)->getContent();
+            $html = (string) $this->get($kernel, '/polls/app.plan/plan-1/' . $public->value, $user)->getContent();
             self::assertStringContainsString('data-testid="poll-kit-voters"', $html, 'iteration ' . $i . ': public poll names voters');
             self::assertStringContainsString('data-votes="1"', $html, 'iteration ' . $i);
         }

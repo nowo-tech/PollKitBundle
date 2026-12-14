@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use function in_array;
 
 /**
- * A DDD host checker (Quedamos style): the organiser of plan `plan-1` creates and manages; its members vote and view;
+ * A DDD host checker (plan host style): the organiser of plan `plan-1` creates and manages; its members vote and view;
  * nobody reaches other plans (tests only).
  */
 final class PlanAccessChecker implements PollAccessCheckerInterface
@@ -34,7 +34,7 @@ final class PlanAccessChecker implements PollAccessCheckerInterface
     private function decide(string $id, PollAction $action, SubjectRef $subject): bool
     {
         $plan = self::MEMBERS[$subject->id] ?? null;
-        if ($plan === null || $subject->kind !== 'quedamos.plan') {
+        if ($plan === null || $subject->kind !== 'app.plan') {
             return false;
         }
         if ($id === $plan['organiser']) {

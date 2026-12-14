@@ -12,7 +12,7 @@ use function str_contains;
 
 /**
  * The host object a poll hangs off (contract section 5.1): a `kind` in the grammar `[a-z][a-z0-9_.]{0,63}` (for
- * example `quedamos.plan`, `chat.conversation`) and an opaque `id` (1–191 bytes, UTF-8, no control characters),
+ * example `app.plan`, `chat.conversation`) and an opaque `id` (1–191 bytes, UTF-8, no control characters),
  * compared byte for byte (REQ-SEC-006).
  */
 final readonly class SubjectRef

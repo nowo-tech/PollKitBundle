@@ -30,7 +30,7 @@ final class SupportTest extends TestCase
 {
     private function record(): PollAuditRecord
     {
-        return new PollAuditRecord('poll.close', new ActorRef('user-7', Channel::Web), new SubjectRef('quedamos.plan', 'plan-1'), new PollId('0197a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'), ['reason' => 'due'], new DateTimeImmutable('2026-12-13 10:00:00'));
+        return new PollAuditRecord('poll.close', new ActorRef('user-7', Channel::Web), new SubjectRef('app.plan', 'plan-1'), new PollId('0197a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'), ['reason' => 'due'], new DateTimeImmutable('2026-12-13 10:00:00'));
     }
 
     #[Test]
@@ -68,11 +68,11 @@ final class SupportTest extends TestCase
     #[Test]
     public function thePassThroughResolverLabelsTheSubjectWithItsKey(): void
     {
-        $subject  = new SubjectRef('quedamos.plan', 'plan-1');
+        $subject  = new SubjectRef('app.plan', 'plan-1');
         $resolved = (new PassThroughSubjectResolver())->resolve(ActorRef::system(), $subject);
 
         self::assertSame($subject, $resolved->subject);
-        self::assertSame('quedamos.plan:plan-1', $resolved->label);
+        self::assertSame('app.plan:plan-1', $resolved->label);
     }
 
     #[Test]

@@ -35,7 +35,7 @@ final class TwigAndConsoleTest extends KernelTestCase
     private function poll(string $subject = 'plan-1', bool $draft = false, ?DateTimeImmutable $closesAt = null): PollId
     {
         $this->listener()->grant = ['owner'];
-        $id                      = $this->operations()->create(new CreatePoll(new SubjectRef('quedamos.plan', $subject), 'Where do we eat?', [OptionInput::text('Pizza'), OptionInput::text('Sushi')], OptionKind::Text, closesAt: $closesAt, draft: $draft), new ActorRef('owner', Channel::Host));
+        $id                      = $this->operations()->create(new CreatePoll(new SubjectRef('app.plan', $subject), 'Where do we eat?', [OptionInput::text('Pizza'), OptionInput::text('Sushi')], OptionKind::Text, closesAt: $closesAt, draft: $draft), new ActorRef('owner', Channel::Host));
         $this->listener()->grant = [];
 
         return $id;
@@ -48,7 +48,7 @@ final class TwigAndConsoleTest extends KernelTestCase
         self::assertInstanceOf(KernelBrowser::class, $client);
         $client->disableReboot();
         $client->setServerParameters($user === null ? [] : ['PHP_AUTH_USER' => $user, 'PHP_AUTH_PW' => 'x']);
-        $client->request('GET', '/host/quedamos.plan/plan-1' . $query);
+        $client->request('GET', '/host/app.plan/plan-1' . $query);
         self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
 
         return (string) $client->getResponse()->getContent();
@@ -66,7 +66,7 @@ final class TwigAndConsoleTest extends KernelTestCase
             self::assertStringContainsString('<span id="can-create">yes</span>', $owner);
             self::assertStringContainsString('data-poll="' . $id->value . '"', $owner);
             self::assertStringContainsString('data-testid="poll-kit-open"', $owner, 'a draft offers open to managers');
-            self::assertStringContainsString('href="/polls/quedamos.plan/plan-1/new"', $owner);
+            self::assertStringContainsString('href="/polls/app.plan/plan-1/new"', $owner);
 
             $alice = $this->page('alice', $mode);
             self::assertStringContainsString('<span id="can-create">no</span>', $alice);
@@ -160,12 +160,12 @@ final class TwigAndConsoleTest extends KernelTestCase
 
         $purge = $this->command('nowo:poll-kit:purge-subject');
         self::assertSame(Command::INVALID, $purge->execute(['kind' => 'Bad Kind', 'id' => 'x']));
-        self::assertSame(Command::FAILURE, $purge->execute(['kind' => 'quedamos.plan', 'id' => 'plan-1'], ['interactive' => false]));
+        self::assertSame(Command::FAILURE, $purge->execute(['kind' => 'app.plan', 'id' => 'plan-1'], ['interactive' => false]));
         $this->listener()->deny = ['system'];
-        self::assertSame(Command::FAILURE, $purge->execute(['kind' => 'quedamos.plan', 'id' => 'plan-1', '--yes' => true]));
+        self::assertSame(Command::FAILURE, $purge->execute(['kind' => 'app.plan', 'id' => 'plan-1', '--yes' => true]));
         $this->listener()->deny = [];
         $purge->setInputs(['yes']);
-        self::assertSame(Command::SUCCESS, $purge->execute(['kind' => 'quedamos.plan', 'id' => 'plan-1']));
+        self::assertSame(Command::SUCCESS, $purge->execute(['kind' => 'app.plan', 'id' => 'plan-1']));
         self::assertStringContainsString('1 poll(s) and 1 ballot(s) deleted', $purge->getDisplay());
     }
 

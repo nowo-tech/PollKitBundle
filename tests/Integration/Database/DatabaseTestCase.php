@@ -38,7 +38,7 @@ abstract class DatabaseTestCase extends TestCase
     {
         [$this->connection, $this->entityManager] = TestDatabase::fresh();
         $this->h                                  = new Harness($this->connection);
-        $this->subject                            = new SubjectRef('quedamos.plan', 'plan-1');
+        $this->subject                            = new SubjectRef('app.plan', 'plan-1');
     }
 
     protected function tearDown(): void

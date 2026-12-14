@@ -8,7 +8,7 @@ use Nowo\PollKitBundle\Domain\Model\ActorRef;
 use Nowo\PollKitBundle\Domain\Model\SubjectRef;
 
 /**
- * Every poll of a subject was deleted (`purgeSubject`, Quedamos Q-08; after the last chunk committed).
+ * Every poll of a subject was deleted (`purgeSubject`, first consumer app; after the last chunk committed).
  */
 final readonly class SubjectPurgedEvent
 {

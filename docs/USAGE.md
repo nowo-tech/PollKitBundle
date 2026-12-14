@@ -44,7 +44,7 @@ The entry points are two public services: `Nowo\PollKitBundle\Application\PollOp
 
 ## Subjects, voters and actors
 
-- `SubjectRef(kind, id)`: `kind` matches `[a-z][a-z0-9_.]{0,63}` (`quedamos.plan`, `chat.conversation`, `wiki.page`);
+- `SubjectRef(kind, id)`: `kind` matches `[a-z][a-z0-9_.]{0,63}` (`app.plan`, `chat.conversation`, `wiki.page`);
   `id` is 1–191 bytes of UTF-8 without control characters. As a string key it is `kind:id`
   (`SubjectRef::fromKey('app.plan:42')`).
 - `VoterRef(id)`: your user identifier or account id, 1–191 bytes, compared byte for byte. Ids starting with
@@ -444,7 +444,7 @@ Run `close-due` every minute from cron or a Scheduler task of your own; correctn
 ## DDD / hexagonal host
 
 The host keeps its own HTTP contract and calls the operations from an infrastructure adapter. Example of a
-Quedamos-style plan (subject `quedamos.plan`, voter = account UUID):
+A plan-style host (subject `app.plan`, voter = account UUID):
 
 ```php
 namespace App\Coordination\Infrastructure\Poll;
@@ -465,7 +465,7 @@ final readonly class PollKitAdapter
     {
         $actor   = new ActorRef($accountId, Channel::Api);
         $details = $this->queries->show(new PollId($pollId), $actor);
-        if (!$details->poll->subject->equals(new SubjectRef('quedamos.plan', $planId))) {
+        if (!$details->poll->subject->equals(new SubjectRef('app.plan', $planId))) {
             throw new PollNotInPlan();                            // your 404
         }
         $this->operations->vote($details->poll->id, $optionIds, $actor);
@@ -477,7 +477,7 @@ final readonly class PollKitAdapter
 nowo_poll_kit:
     connection: default
     doctrine: { register_mapping: false }            # the DDL is copied into the host's migrations
-    allowed_subject_kinds: [quedamos.plan]
+    allowed_subject_kinds: [app.plan]
     security: { access_checker: App\Coordination\Infrastructure\Poll\PlanAccessChecker }
     subject_resolver: App\Coordination\Infrastructure\Poll\PlanSubjectResolver
 ```

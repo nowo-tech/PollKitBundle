@@ -43,7 +43,7 @@ final class PurgeSubjectCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('kind', InputArgument::REQUIRED, 'Subject kind (e.g. quedamos.plan)')
+            ->addArgument('kind', InputArgument::REQUIRED, 'Subject kind (e.g. app.plan)')
             ->addArgument('id', InputArgument::REQUIRED, 'Subject id')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'Do not ask');
     }

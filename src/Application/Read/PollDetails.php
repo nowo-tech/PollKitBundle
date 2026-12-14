@@ -10,7 +10,7 @@ use Nowo\PollKitBundle\Domain\Model\PollView;
 use Nowo\PollKitBundle\Domain\Model\ResolvedSubject;
 
 /**
- * Everything one viewer may see of a poll (`PollQueries::show()`, Quedamos QQ-PK-1 `GET …/polls/{pollId}`): the poll,
+ * Everything one viewer may see of a poll (`PollQueries::show()`, first consumer app `GET …/polls/{pollId}`): the poll,
  * the resolved subject, the viewer's own ballot, the results only when the policy lets this viewer see them, and what
  * the viewer may do. `hasBallots` is only filled for managers (it decides which edits are allowed).
  */

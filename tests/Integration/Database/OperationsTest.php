@@ -8,7 +8,7 @@ use Nowo\PollKitBundle\Domain\Model\ChoiceRule;
 use Nowo\PollKitBundle\Domain\Model\VoterRef;
 
 /**
- * The main flows on a real database (Quedamos P-03): create, vote, change, withdraw, close, reopen, results.
+ * The main flows on a real database (first consumer app scenario): create, vote, change, withdraw, close, reopen, results.
  */
 final class OperationsTest extends DatabaseTestCase
 {

@@ -26,7 +26,7 @@ final class BridgesTest extends TestCase
     public function theAuditKitSinkRecordsTheActionWithTheSubjectAsScope(): void
     {
         $at     = new DateTimeImmutable('2026-12-13 10:00:00');
-        $record = new PollAuditRecord('poll.open', new ActorRef('owner', Channel::Web), new SubjectRef('quedamos.plan', 'plan-1'), null, ['n' => 2], $at);
+        $record = new PollAuditRecord('poll.open', new ActorRef('owner', Channel::Web), new SubjectRef('app.plan', 'plan-1'), null, ['n' => 2], $at);
         $bare   = new PollAuditRecord('subject.purge', ActorRef::system(), null, null, [], $at);
 
         $row      = $this->createStub(AbstractActionLog::class);
@@ -41,7 +41,7 @@ final class BridgesTest extends TestCase
         $sink = new AuditKitPollAuditSink($recorder);
         $sink->record($record);
         $sink->record($bare);
-        self::assertSame(['poll_kit.poll.open', null, null, $record->toArray(), 'quedamos.plan:plan-1'], $calls[0]);
+        self::assertSame(['poll_kit.poll.open', null, null, $record->toArray(), 'app.plan:plan-1'], $calls[0]);
         self::assertSame('poll_kit.subject.purge', $calls[1][0]);
         self::assertNull($calls[1][4]);
     }

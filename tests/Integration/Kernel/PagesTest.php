@@ -42,13 +42,13 @@ use function strtr;
  */
 final class PagesTest extends KernelTestCase
 {
-    private const BASE = '/polls/quedamos.plan/plan-1';
+    private const BASE = '/polls/app.plan/plan-1';
 
     private SubjectRef $subject;
 
     protected function setUp(): void
     {
-        $this->subject = new SubjectRef('quedamos.plan', 'plan-1');
+        $this->subject = new SubjectRef('app.plan', 'plan-1');
     }
 
     /**
@@ -150,10 +150,10 @@ final class PagesTest extends KernelTestCase
 
     public function testOtherSubjectsAndKindsAreNotFound(): void
     {
-        $this->start(['allowed_subject_kinds' => ['quedamos.plan']]);
+        $this->start(['allowed_subject_kinds' => ['app.plan']]);
         $id     = $this->poll();
         $client = $this->client('owner');
-        $client->request('GET', '/polls/quedamos.plan/plan-2/' . $id->value);
+        $client->request('GET', '/polls/app.plan/plan-2/' . $id->value);
         self::assertSame(404, $client->getResponse()->getStatusCode(), 'a poll under another subject');
         $client->request('GET', '/polls/wiki.page/plan-1');
         self::assertSame(404, $client->getResponse()->getStatusCode(), 'a kind that is not allowed');
@@ -341,7 +341,7 @@ final class PagesTest extends KernelTestCase
         $controller = $this->container()->get(PollKitController::class);
         self::assertInstanceOf(PollKitController::class, $controller);
         $this->expectException(NotFoundHttpException::class);
-        $controller->action(Request::create('/'), 'quedamos.plan', 'plan-1', $id->value, 'explode');
+        $controller->action(Request::create('/'), 'app.plan', 'plan-1', $id->value, 'explode');
     }
 
     public function testEditRefusals(): void

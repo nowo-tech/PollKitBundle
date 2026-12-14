@@ -104,7 +104,7 @@ final class StoreEdgeCasesTest extends DatabaseTestCase
         $h           = new Harness($this->connection, store: $store);
         $store->find = fn (PollId $id): ?Poll => $id->equals($first) ? null : $this->store()->find($id);
 
-        $copied = $h->operations->copySubject($this->subject, new SubjectRef('quedamos.plan', 'plan-2'), ActorRef::system(Channel::Host));
+        $copied = $h->operations->copySubject($this->subject, new SubjectRef('app.plan', 'plan-2'), ActorRef::system(Channel::Host));
 
         self::assertCount(1, $copied);
         self::assertNotEquals($second, $copied[0]);

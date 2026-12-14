@@ -49,7 +49,7 @@ use Psr\Clock\ClockInterface;
 use function count;
 
 /**
- * The write operations (contract section 8): what a DDD host such as Quedamos calls from its own controllers, and what
+ * The write operations (contract section 8): what a DDD host such as the first consumer app calls from its own controllers, and what
  * the pages and the component call. Access is asked on every call through {@see PollAccess}; each write is one unit
  * on the bundle's connection (REQ-RUNTIME-003: the poll row `FOR SHARE` on vote / withdraw, `FOR UPDATE` on manager
  * changes, ballot upsert without check-then-insert, `version` for If-Match); events, audit and the tally-cache
@@ -196,7 +196,7 @@ final readonly class PollOperations
     }
 
     /**
-     * Closes a poll (`Manage`, Quedamos QQ-PK-1): the poll row `FOR UPDATE` waits for in-flight votes; a vote after
+     * Closes a poll (`Manage`, first consumer app): the poll row `FOR UPDATE` waits for in-flight votes; a vote after
      * the commit sees `POLL_002`. Closing a closed poll changes nothing.
      *
      * @throws PollNotFoundException
@@ -400,7 +400,7 @@ final readonly class PollOperations
     }
 
     /**
-     * Copies the polls of a subject to another one without ballots (Quedamos Q-09 / QQ-PK-4): host channel only; new
+     * Copies the polls of a subject to another one without ballots (first consumer app): host channel only; new
      * ids, open, dates cleared, the same question, options, rule and policies. Returns the new ids.
      *
      * @throws AccessDeniedException
@@ -446,7 +446,7 @@ final readonly class PollOperations
     }
 
     /**
-     * Deletes every poll of a subject (Quedamos Q-08 retention, QQ-PK-6): host channel only; chunks of
+     * Deletes every poll of a subject (first consumer app): host channel only; chunks of
      * `chunk` polls (default 200) per transaction; idempotent (a redelivery deletes what is left).
      *
      * @throws AccessDeniedException

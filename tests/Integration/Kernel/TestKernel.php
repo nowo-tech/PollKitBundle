@@ -125,7 +125,7 @@ final class TestKernel extends Kernel
         $container->register('test.access_listener', AccessListener::class)->setPublic(true)
             ->addTag('kernel.event_listener', ['event' => PollKitEvents::ACCESS_CHECK, 'method' => 'onAccessCheck']);
         $container->register('test.plan_checker', PlanAccessChecker::class);
-        $container->register('test.subject_resolver', MapSubjectResolver::class)->setArguments([['quedamos.plan:gone']])->setPublic(true);
+        $container->register('test.subject_resolver', MapSubjectResolver::class)->setArguments([['app.plan:gone']])->setPublic(true);
         if ($this->feature('auditkit')) {
             $container->register(ActionLogRecorderInterface::class)->setSynthetic(true)->setPublic(true);
         }

@@ -45,7 +45,7 @@ Accepted contract; deviations in 0.1.0:
 
 # Original: Poll kit bundle (PollKitBundle). Contract v0.1
 
-Status 2026-12-13: **v0.1, design only, awaiting the owner (Q-PK, `QUESTIONS.md`) and Quedamos (QQ-PK, same file).**
+Status 2026-12-13: **v0.1, design only, awaiting the owner (Q-PK, `QUESTIONS.md`) and the first consumer app (QQ-PK, same file).**
 The owner approved creating the bundle on 2026-12-13. No repository, no code, no PR, no tag, no Packagist yet. After the
 answers: repo `nowo-tech/PollKitBundle` (public, MIT), S0 scaffold; the owner registers `nowo-tech/poll-kit-bundle` on
 Packagist before the first tag.
@@ -98,7 +98,7 @@ Packagist before the first tag.
 
 ## Summary (10 lines)
 
-1. A **poll** is attached to an opaque host **subject** (`kind` + `id`: a Quedamos plan, a chat conversation, a wiki
+1. A **poll** is attached to an opaque host **subject** (`kind` + `id`: a plan of the first consumer app, a chat conversation, a wiki
    page, a task…); it has a question, 2..N **options** (text, date or date-time) and a choice rule (single, or multiple
    with `min` / `max` selections).
 2. **One ballot per voter per poll**, enforced by a unique constraint `(poll_id, voter_id)`; a ballot holds 1..max
@@ -115,7 +115,7 @@ Packagist before the first tag.
    or profile data; a `PollVoterDirectoryInterface` port returns display names at render time.
 8. Write paths follow REQ-RUNTIME-003: one transaction per operation, poll row `FOR SHARE` on vote / `FOR UPDATE` on
    close, ballot upsert without check-then-insert, `version` for manager edits, 409 + `CONFLICT_001` on contention.
-9. Delivery: Application operations (what a DDD host like Quedamos calls from its own controllers), a Twig component
+9. Delivery: Application operations (what a DDD host like the first consumer app calls from its own controllers), a Twig component
    + UiKit pages + FormKit forms, an optional JSON API `<prefix>/poll/v1`, an optional Stimulus widget; bridges for
    AuditKit, NotifyKit (on close), RelativeTime, ChatKit cards.
 10. House bars from the first PR: REQ-ARCH-001 / 002, REQ-RUNTIME-002 / 003, REQ-SEC-005 / 006, REQ-UI-002 / 003,
@@ -126,12 +126,12 @@ Packagist before the first tag.
 
 | Source | Version read | What was read |
 | --- | --- | --- |
-| Quedamos product kit | `repositories/other/Quedamos/docs/kit/{producto,arquitectura,pruebas,nowo}.md`, `docs/ROADMAP.md` | Q-04 (organizer creates polls, one vote per poll, vote can change), Q-08 purge, Q-09 duplicate; Coordination context (Poll, Vote; one vote per poll and member); access table; ETag / revision; P-03; slice 004 |
-| Quedamos API | `docs/api/openapi.json` | `POST /api/v1/plans/{planId}/polls` (`question`, `options[]` 2+ unique strings → `{id}`); `PUT /api/v1/plans/{planId}/polls/{pollId}/vote` (`optionId`) → 204; problem responses 400/401/403/404/409/410/412/422/429 |
-| ChatKitBundle | local `bundles/ChatKitBundle` v1.32.0; `.uic-work/chatkit-290-fix` v2.8.0; `.uic-work/chatkit-259/CONTRACT.md` | No poll / vote feature; emoji reactions only; spec 259 typed cards (`ChatCardProviderInterface`, tag `nowo_chat_kit.card_provider`), composer action slots, message menu slots |
-| WikiBundle | local v1.8.1; `.uic-work/wiki-250-zia` v2.4.0 | No poll / vote feature; no embed / block provider port in the editor |
-| TaskBoardBundle | local v2.20.0; `.uic-work/taskboard-3190-zie` v3.18.0 | No poll / vote feature ("poll" hits are HTTP polling of sync progress); template blocks on the task page / panel, no panel-section port |
-| House rules | `bundles/BUNDLES_FULL_SPECS_DETAILS.md`, `BUNDLES_FIX_RULES.md`, `.uic-work/AGENT-HOUSE-RULES.md` | REQ-ARCH-001 / 002, REQ-RUNTIME-002 / 003 (rules 1–9), REQ-RUNTIME-004, REQ-SEC-001…006, REQ-UI-001…003, REQ-I18N-001…003, REQ-DEMO-*, REQ-MSG-001, REQ-PERF-001, REQ-OBS-001, public API path rule |
+| First consumer app product kit | its product, architecture and test docs and roadmap | Q-04 (organizer creates polls, one vote per poll, vote can change), Q-08 purge, Q-09 duplicate; Coordination context (Poll, Vote; one vote per poll and member); access table; ETag / revision; P-03; slice 004 |
+| First consumer app API | its OpenAPI document | `POST /api/v1/plans/{planId}/polls` (`question`, `options[]` 2+ unique strings → `{id}`); `PUT /api/v1/plans/{planId}/polls/{pollId}/vote` (`optionId`) → 204; problem responses 400/401/403/404/409/410/412/422/429 |
+| ChatKitBundle | v1.32.0, v2.8.0 and its spec 259 contract | No poll / vote feature; emoji reactions only; spec 259 typed cards (`ChatCardProviderInterface`, tag `nowo_chat_kit.card_provider`), composer action slots, message menu slots |
+| WikiBundle | v1.8.1, v2.4.0 | No poll / vote feature; no embed / block provider port in the editor |
+| TaskBoardBundle | v2.20.0, v3.18.0 | No poll / vote feature ("poll" hits are HTTP polling of sync progress); template blocks on the task page / panel, no panel-section port |
+| House rules | the nowo-tech bundle requirements (REQ catalogue) and fix rules | REQ-ARCH-001 / 002, REQ-RUNTIME-002 / 003 (rules 1–9), REQ-RUNTIME-004, REQ-SEC-001…006, REQ-UI-001…003, REQ-I18N-001…003, REQ-DEMO-*, REQ-MSG-001, REQ-PERF-001, REQ-OBS-001, public API path rule |
 | Format template | an earlier house contract (`CONTRACT.md` + `QUESTIONS.md`) | Section style |
 | Reused bundles | AuditKit v1.16.0 (`ActionLogRecorderInterface`), NotifyKit v0.2.0 (`NotifierInterface::notify(NotificationRequest)`, `TypeProviderInterface`), RelativeTime v1.2.0 (`relative_time` filter), UiKit v2.74.1, FormKit v2.17.0 (latest minors at build time) | Integration points |
 
@@ -143,9 +143,9 @@ Packagist before the first tag.
 | F2 | A vote racing a close may commit after the close and change "final" results | Vote holds the poll row `FOR SHARE` and re-checks status + `closes_at` under it; close takes `FOR UPDATE` and waits for in-flight votes (§9.3) |
 | F3 | Counter columns (`votes = votes + 1`) drift on vote change / withdraw / voter erase and need compensation logic | Tallies are a `GROUP BY` over choice rows in one statement; an index `(poll_id, option_id)`; optional short cache keyed by ballot count + latest `updated_at` (Q-PK-3) |
 | F4 | "Anonymous" with "change your vote" requires the server to know who voted what | `voters: hidden` = names never returned to other users, APIs or exports; ballots still keyed by voter id; documented as **not a secret ballot**; policy frozen after the first ballot (Q-PK-4) |
-| F5 | Quedamos is MySQL 9.7, PHP 8.5, Symfony 8.2 (FrankenPHP classic + worker; D-001 in Quedamos `docs/DECISIONS.md`), DDD with its own `/api/v1/plans/{planId}/polls` paths and ETag / 412 | Application operations are the primary API (no HTTP needed); `PollVersion` for If-Match; MySQL 9.x in the CI matrix from S0; bundle JSON API optional and under its own prefix |
-| F6 | Quedamos' API has create + vote only, single `optionId`; no read of polls / results, no close, no withdraw, no multiple choice | QQ-PK-1: Quedamos adds `GET …/polls`, `GET …/polls/{pollId}`, `DELETE …/vote`, `POST …/close`; vote body becomes `optionIds[]` if multiple choice is wanted |
-| F7 | Quedamos Q-08 purges a plan and all its data; Q-09 duplicates a plan "with agenda and questions" | `PollOperations::purgeSubject()` (chunked, idempotent) and `copySubject()` (polls without ballots) (§8) |
+| F5 | The first consumer app is MySQL 9.7, PHP 8.5, Symfony 8.2 (FrankenPHP classic + worker; D-001 in that app's decision log), DDD with its own `/api/v1/plans/{planId}/polls` paths and ETag / 412 | Application operations are the primary API (no HTTP needed); `PollVersion` for If-Match; MySQL 9.x in the CI matrix from S0; bundle JSON API optional and under its own prefix |
+| F6 | The first consumer app's API has create + vote only, single `optionId`; no read of polls / results, no close, no withdraw, no multiple choice | QQ-PK-1: the first consumer app adds `GET …/polls`, `GET …/polls/{pollId}`, `DELETE …/vote`, `POST …/close`; vote body becomes `optionIds[]` if multiple choice is wanted |
+| F7 | first consumer app purges a plan and all its data; Q-09 duplicates a plan "with agenda and questions" | `PollOperations::purgeSubject()` (chunked, idempotent) and `copySubject()` (polls without ballots) (§8) |
 | F8 | "Which day" polls: a date-time option shown in each viewer's zone would move across midnight | Option kinds `date` (calendar day, no zone) and `datetime` (UTC instant + the poll's IANA zone for display); one kind per poll (Q-PK-6) |
 | F9 | No consumer bundle has polls; ChatKit ≥ 2.6 has typed cards, Wiki and TaskBoard have no embed port | Bridges, not dependencies: ChatKit card provider inside PollKit (`Bridge/ChatKit`); Wiki / TaskBoard via the Twig component in host templates until they grow a slot (§17) |
 | F10 | Who may vote depends on host membership (plan member, channel participant) that changes over time | Access is asked on every operation (`canForActor` with the subject), never cached on the ballot; a removed member's ballot stays and counts unless the host calls `withdrawFor()` (QQ-PK-3) |
@@ -154,7 +154,7 @@ Packagist before the first tag.
 
 **Purpose.** Any Symfony host can attach small decision polls to its own objects, with correct one-per-voter
 semantics under concurrency, a results policy, and an access port that keeps membership in the host. First host:
-Quedamos (slice 004, Coordination context: Poll, Vote).
+The first consumer app (slice 004, Coordination context: Poll, Vote).
 
 **Non-goals (0.x):** surveys / forms with several questions, ranked choice, weighted votes, "yes / if need be / no"
 availability grids (Q-PK-7), free-text answers, quorum rules, cryptographic secret ballots, public (logged-out)
@@ -176,7 +176,7 @@ bundle does and never compare it with other products.
 ## 3. Shape
 
 ```
-                                   Host (Quedamos, Beacon, any Symfony app)
+                                   Host (first consumer app, Beacon, any Symfony app)
   ports ─────────────────────────────────────────────────────────────────────────────────────────
   PollAccessCheckerInterface · PollSubjectResolverInterface · PollActorResolverInterface
   PollVoterDirectoryInterface · PollAudienceResolverInterface (NotifyKit) · PollAuditSinkInterface
@@ -203,7 +203,7 @@ src/Bridge/{AuditKit,NotifyKit,RelativeTime,ChatKit,Scheduler}/
 src/Resources/{config,views,translations,assets}/
 ```
 
-- Deptrac (`.uic-work/deptrac-pilot/TEMPLATE.md`): Domain, Application, Infrastructure, Bridge, UI, DependencyInjection;
+- Deptrac (house template): Domain, Application, Infrastructure, Bridge, UI, DependencyInjection;
   strict, `--fail-on-uncovered`; only the REQ-ARCH-002 rule 8 skip (Application catching `ConcurrencyConflict`).
 - `tests/Architecture`: no `persist(`, `flush(`, `clear(` on any EntityManager; no Symfony / Doctrine / HTTP types in
   Domain signatures (controllers map `Request` to command DTOs).
@@ -216,8 +216,8 @@ src/Resources/{config,views,translations,assets}/
 | VO | Rule |
 |---|---|
 | `PollId`, `OptionId`, `BallotId` | UUID v7 generated by the bundle; parsed strictly (lower-case canonical form only) |
-| `SubjectRef(kind, id)` | `kind` `^[a-z][a-z0-9_.]{0,63}$` (e.g. `quedamos.plan`, `chat.conversation`); `id` 1–191 bytes, UTF-8, no control chars; compared byte for byte |
-| `VoterRef(id)` | 1–191 bytes, opaque host id (Quedamos account UUID); stored in a binary / `C` collation column |
+| `SubjectRef(kind, id)` | `kind` `^[a-z][a-z0-9_.]{0,63}$` (e.g. `app.plan`, `chat.conversation`); `id` 1–191 bytes, UTF-8, no control chars; compared byte for byte |
+| `VoterRef(id)` | 1–191 bytes, opaque host id (the host's account UUID); stored in a binary / `C` collation column |
 | `ActorRef(id, channel)` | who acts (voter, manager, `system`); `channel` = `web`, `api`, `console`, `messenger`, `host` |
 
 ### 5.2 Poll
@@ -259,7 +259,7 @@ VoterRef, createdAt, updatedAt, version: int, options: list<PollOption> (2–max
 | access | Visible but action denied | 403 |
 | `CONFLICT_001` / `CONFLICT_002` | Transient DB contention (REQ-RUNTIME-003 rule 6) | 409 + `Retry-After` / `X-Conflict-Code` |
 
-Hosts map codes to their own problem shape (Quedamos: 410 when the plan is closed for good is the host's decision,
+Hosts map codes to their own problem shape (the first consumer app: 410 when the plan is closed for good is the host's decision,
 taken before calling the bundle).
 
 ## 6. Ports (SPI)
@@ -312,8 +312,8 @@ creator only or to the subject's organizer. The bundle never infers access from 
 | `withdraw(pollId)` | `Vote` | delete own ballot; idempotent |
 | `withdrawFor(pollId, VoterRef)` | `Manage` or host channel | host removes a departed member's ballot (QQ-PK-3) |
 | `resetBallots(pollId)` | `Manage` | delete all ballots, audited, bumps `version` (Q-PK-5) |
-| `copySubject(from, to)` | host channel | copies polls (question, options, rules, policies) without ballots, as `Open` with dates cleared (Quedamos Q-09) |
-| `purgeSubject(SubjectRef)` | host channel | deletes polls in chunks of 200 per transaction; idempotent; returns counts (Quedamos Q-08) |
+| `copySubject(from, to)` | host channel | copies polls (question, options, rules, policies) without ballots, as `Open` with dates cleared (first consumer app) |
+| `purgeSubject(SubjectRef)` | host channel | deletes polls in chunks of 200 per transaction; idempotent; returns counts (first consumer app) |
 | `forgetVoter(VoterRef)` | host / console | GDPR erasure (§13) |
 | Queries: `listForSubject` (keyset, 20/page), `show`, `myBallot`, `results` | `View`; `ViewResults` + results policy; `ViewVoters` + `voters: public` | results policy applied in the query, never in Twig only |
 
@@ -364,7 +364,7 @@ idempotent; a Messenger redelivery repeats nothing harmful.
 - Order: options by `position` (manager order); date / datetime polls sorted chronologically at create.
 - Display: `date` as a calendar day in the viewer locale (Intl, no zone); `datetime` in the poll's zone with the zone
   shown when it differs from the viewer's; RelativeTime bridge for `closes in 2 days` and "updated 3 min ago"; absolute
-  date always available (Quedamos rule: absolute date for deadlines).
+  date always available (the first consumer app rule: absolute date for deadlines).
 
 ## 11. Access, events, audit
 
@@ -418,7 +418,7 @@ UiKit confirm). Works without JS (POST + redirect back to `return_to`, same-orig
 ### 12.2 Pages (0.1, opt-in `ui.enabled`)
 
 UiKit ListPage / ShowPage / form pages under a host-chosen prefix with `{subjectKind}/{subjectId}`: list, create, show,
-edit. Mobile-first, keyboard, visible focus, states in text (REQ-UI-001 / 003, Quedamos Q-11). Templates overridable.
+edit. Mobile-first, keyboard, visible focus, states in text (REQ-UI-001 / 003, first consumer app). Templates overridable.
 
 ### 12.3 JSON API (0.2, opt-in, Q-PK-11)
 
@@ -490,12 +490,12 @@ policies, no leak, flat memory; Igor + `phpstan-frankenphp` clean.
 
 ## 16. Standard vs DDD host (REQ-ARCH-001)
 
-| Topic | Standard host | DDD host (Quedamos) |
+| Topic | Standard host | DDD host (the first consumer app) |
 |---|---|---|
 | Entry point | Pages + Twig component; voter attributes in own templates | Own controllers / API call `PollOperations` / `PollQueries` from an infrastructure adapter of the Coordination context |
 | Access | `ConfigurablePollAccessChecker` or `ACCESS_CHECK` listener | `PollAccessCheckerInterface` adapter asking the Planning context (organizer ⇒ Create / Manage; member ⇒ Vote / View) |
 | Storage | Default connection, migrations diff from the read-only mapping | Same MySQL 9.7 connection, DDL copied into the host's migrations |
-| Ids | User identifier | Account UUID as `VoterRef`, plan UUID as `SubjectRef('quedamos.plan', …)` |
+| Ids | User identifier | Account UUID as `VoterRef`, plan UUID as `SubjectRef('app.plan', …)` |
 
 Both run the same functional suite (fixtures `StandardKernel` and `DddKernel`).
 
@@ -515,7 +515,7 @@ Both run the same functional suite (fixtures `StandardKernel` and `DddKernel`).
 | **A** | **0.1.0** | §5–§11, §12.1, §12.2, §12.5, §13–§16; AuditKit + RelativeTime bridges; demo (UiKit, FormKit, two profiles, text and date polls), Playwright e2e + WebP screenshots (moved from B) | **Immediate** (voting integrity, access) |
 | **B** | **0.2.0** | JSON API, Stimulus widget, NotifyKit + ChatKit + Scheduler bridges | **Immediate** (new API) |
 | C | 0.3.0 | Poll templates, CSV export of results for managers, availability grid if Q-PK-7 b | Batched |
-| 1.0.0 | after Quedamos slice 004 | `bundle-req-audit` 100 %, SEC-004 | Immediate |
+| 1.0.0 | after the first consumer app slice 004 | `bundle-req-audit` 100 %, SEC-004 | Immediate |
 
 ## 19. Test strategy (PHPUnit, 100 % PHP + TS coverage, PHPStan max, real databases)
 
@@ -527,13 +527,13 @@ Both run the same functional suite (fixtures `StandardKernel` and `DddKernel`).
 - **Security:** route × profile × policy matrix (guest, non-member, member, manager, hidden voters, after_close) ⇒ 302 /
   401 / 403 / 404 / 200; look-alike subject and voter ids ⇒ 404 / no match; CSRF; hidden voter ids absent from HTML /
   JSON bytes.
-- **Quedamos P-03 scenario** as a functional test: two voters vote, one changes, each keeps one ballot, tally updates.
+- **first consumer app scenario scenario** as a functional test: two voters vote, one changes, each keeps one ballot, tally updates.
 - **Worker** (§15), **both host kinds** (§16), **architecture** (Deptrac, §4 rules), **demo e2e** (0.2).
 
 ## 20. Docs set
 
 README (worker banner, both host paths), INSTALLATION (DDL), CONFIGURATION, USAGE (subjects, access checker recipes,
-Twig component, operations for DDD hosts, Quedamos-style example), CONCURRENCY, SECURITY, PRIVACY, FRANKENPHP-WORKER-AUDIT,
+Twig component, operations for DDD hosts, plan-style host example), CONCURRENCY, SECURITY, PRIVACY, FRANKENPHP-WORKER-AUDIT,
 ARCHITECTURE (Deptrac), API (0.2), UPGRADING, CHANGELOG, Spec Kit baseline.
 
 ## 21. REQ mapping
@@ -562,5 +562,5 @@ ARCHITECTURE (Deptrac), API (0.2), UPGRADING, CHANGELOG, Spec Kit baseline.
 
 ## 22. Answers
 
-_Empty until the owner answers Q-PK and Quedamos answers QQ-PK (`QUESTIONS.md`). Recorded here with the date; the
+_Empty until the owner answers Q-PK and the first consumer app answers QQ-PK (`QUESTIONS.md`). Recorded here with the date; the
 contract moves to v1.0 when every question has an answer._

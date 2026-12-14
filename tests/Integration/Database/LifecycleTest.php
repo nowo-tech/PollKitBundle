@@ -195,9 +195,9 @@ final class LifecycleTest extends DatabaseTestCase
             self::fail('no creator');
         } catch (AccessDeniedException) {
         }
-        $this->h->subjects->unknown = ['quedamos.plan:gone'];
+        $this->h->subjects->unknown = ['app.plan:gone'];
         try {
-            $this->h->operations->create(new CreatePoll(new SubjectRef('quedamos.plan', 'gone'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), self::actor('owner'));
+            $this->h->operations->create(new CreatePoll(new SubjectRef('app.plan', 'gone'), 'Q?', [OptionInput::text('A'), OptionInput::text('B')]), self::actor('owner'));
             self::fail('unknown subject');
         } catch (PollNotFoundException) {
         }
@@ -328,7 +328,7 @@ final class LifecycleTest extends DatabaseTestCase
         $this->textPoll();
         $this->textPoll();
         $this->textPoll();
-        $to     = new SubjectRef('quedamos.plan', 'plan-2');
+        $to     = new SubjectRef('app.plan', 'plan-2');
         $copied = $this->h->operations->copySubject($this->subject, $to, ActorRef::system(Channel::Host));
         self::assertCount(3, $copied);
         self::assertCount(3, $this->h->queries->listForSubject($to, self::actor('owner'))->items);
@@ -480,7 +480,7 @@ final class LifecycleTest extends DatabaseTestCase
 
     public function testSweepsSkipWhatAListenerDenies(): void
     {
-        $other  = new SubjectRef('quedamos.plan', 'plan-2');
+        $other  = new SubjectRef('app.plan', 'plan-2');
         $kept   = $this->textPoll(closesAt: new DateTimeImmutable('2026-12-13 11:00 UTC'));
         $denied = $this->textPoll(subject: $other, closesAt: new DateTimeImmutable('2026-12-13 11:00 UTC'));
         foreach ([$kept, $denied] as $id) {

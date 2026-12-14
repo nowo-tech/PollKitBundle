@@ -230,7 +230,7 @@ final class PlatformBranchesTest extends TestCase
     public function theEntitiesAreReadOnlyMappingsOfTheRows(): void
     {
         $at     = new DateTimeImmutable('2026-12-13 10:00:00');
-        $poll   = new Poll('p', 'quedamos.plan', 'plan-1', 'Q?', '', 'open', 'single', 1, 1, 'text', null, 'always', 'hidden', null, $at, null, 'owner', $at, $at, 3);
+        $poll   = new Poll('p', 'app.plan', 'plan-1', 'Q?', '', 'open', 'single', 1, 1, 'text', null, 'always', 'hidden', null, $at, null, 'owner', $at, $at, 3);
         $option = new PollOption('o', 'p', 0, 'Pizza', null, null, null);
         $ballot = new PollBallot('b', 'p', 'alice', 1, $at, $at);
         $choice = new PollChoice('b', 'o', 'p');

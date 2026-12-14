@@ -24,7 +24,8 @@ Accepted contract; deviations in 0.1.0:
   the whole sweep. Console messages are English only.
 - **Conflicts on the pages**: 409 with `X-Conflict-Code` `CONFLICT_001` (with `Retry-After`), or `CONFLICT_002`
   (no `Retry-After`: reload) when the conflict reports `committed`; `Idempotency-Key` and `ETag` arrive with the 0.2.0 API.
-- **`copySubject()`** keeps `created_by` of the source poll; copies are open with dates cleared and no ballots.
+- **`copySubject()`** keeps `created_by` of the source poll (a forgotten creator stays forgotten); copies are open
+  (drafts stay drafts) with dates cleared and no ballots.
 - **Create page**: multiple choice asks for the maximum only (minimum 1); the PHP API accepts any `min`.
 - **Pages**: subject ids containing `/` cannot be addressed (route requirement `[^/]{1,191}`).
 - **Role checker**: `ConfigurablePollAccessChecker::canForActor()` always denies (it needs a security user).
@@ -38,8 +39,18 @@ Accepted contract; deviations in 0.1.0:
   - Added `results.cache_pool`, `results.cache_ttl`, `page_size`, `batch_size`, `doctrine.*`,
     `transaction.max_attempts`, `limits.description_max`.
   - No `api`, `notify`, `bridges.chat_kit` or `bridges.scheduler` keys (0.2.0).
-- **Not in 0.1.0 yet** (tracked in [ROADMAP.md](ROADMAP.md)): MySQL 9.x in CI, the §19 two-connection concurrency,
-  worker and security-matrix suites, 100 % coverage, the demo.
+- **Drafts** (owner, 2026-12-14): visible to managers only; other actors get `NOT_FOUND` and lists and counts leave
+  drafts out. `copySubject()` keeps drafts as drafts.
+- **Ballot audit** (owner, 2026-12-14): with `audit.ballots`, the actor id is recorded for polls with public voters
+  only; for hidden voters the record names the channel, never the voter.
+- **`withdrawFor()`** on a poll with hidden voters: trusted channels only.
+- **Erasure**: `forgetVoter()` also tombstones `created_by` (`PollView::$createdBy` is nullable);
+  `PollQueries::pollsCreatedBy()` for access requests; `nowo:poll-kit:voter:forget` exits 3 when incomplete.
+- **Effects** (events, audit, cache) run after the host's outermost commit and are dropped on its rollback
+  (DBAL middleware and after-commit queue); a failing effect is logged, never thrown.
+- **Date-time options**: whole minutes only; local times in a DST fold (ambiguous) are refused like gap times.
+- **Closed polls**: changing or clearing the close date goes through `reopen()` (`POLL_001`
+  `closed_use_reopen`).
 
 ---
 

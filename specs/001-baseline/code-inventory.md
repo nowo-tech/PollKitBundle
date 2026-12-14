@@ -86,6 +86,10 @@ the translation catalogues). Audit command: `find src -type f | wc -l` → **144
 | `src/Domain/Port/TallyCacheInterface.php` | Ballots and tallies | FR-TALLY-002 |
 | `src/Domain/Port/WriteRunnerInterface.php` | Concurrency | FR-CONC-001 |
 | `src/Domain/Rules/PollRules.php` | Polls and options | FR-POLL-001, FR-POLL-003, FR-OPTION-001, FR-BALLOT-001 |
+| `src/Infrastructure/Dbal/AfterCommit/AfterCommitBoundaryListener.php` | Concurrency | FR-CONC-001 |
+| `src/Infrastructure/Dbal/AfterCommit/AfterCommitConnection.php` | Concurrency | FR-CONC-001 |
+| `src/Infrastructure/Dbal/AfterCommit/AfterCommitMiddleware.php` | Concurrency | FR-CONC-001 |
+| `src/Infrastructure/Dbal/AfterCommit/AfterCommitQueue.php` | Concurrency | FR-CONC-001 |
 | `src/Infrastructure/Dbal/ConnectionOnlyRegistry.php` | Concurrency | FR-CONC-001 |
 | `src/Infrastructure/Dbal/DbalPollStore.php` | Storage | FR-STORAGE-001 |
 | `src/Infrastructure/Dbal/DbalSql.php` | Storage | FR-STORAGE-001 |

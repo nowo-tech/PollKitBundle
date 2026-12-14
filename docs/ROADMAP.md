@@ -21,13 +21,10 @@
 
 ## 0.1.0: polls, ballots, component and pages
 
-See [CHANGELOG.md](CHANGELOG.md#unreleased). Still open before the tag:
-
-- 100 % PHP coverage; the two-connection concurrency suite on MySQL, MariaDB and PostgreSQL; the route × profile ×
-  policy security matrix; the worker test (300 requests in one kernel); Deptrac architecture rules in `tests/`.
-- MySQL 9.x in the CI database matrix.
-- `demo/symfony8` (FrankenPHP worker, MySQL, UiKit / FormKit, a manager and a member, text and date polls).
-- Immediate security audit (REQ-SEC-004).
+See [CHANGELOG.md](CHANGELOG.md#unreleased). Done in the branch: 100 % PHP coverage, the two-connection concurrency
+suite on MySQL, MariaDB and PostgreSQL, the route × profile × policy security matrix, the worker test, MySQL 9.7 and a
+DBAL 3 job in CI, `demo/symfony8`, the immediate security audit (REQ-SEC-004) and its fixes. Left before the tag: the
+re-audit of the fixes and the owner's merge.
 
 ## 0.2.0: JSON API, Stimulus widget and bridges
 

@@ -102,7 +102,7 @@ final class StoreEdgeCasesTest extends DatabaseTestCase
         $second      = $this->textPoll();
         $store       = new OverridableStore($this->store());
         $h           = new Harness($this->connection, store: $store);
-        $store->find = fn (PollId $id): ?Poll => $id->equals($first) ? null : $this->store()->find($id);
+        $store->lock = fn (PollId $id, bool $exclusive): ?Poll => $id->equals($first) ? null : $this->store()->lock($id, $exclusive);
 
         $copied = $h->operations->copySubject($this->subject, new SubjectRef('app.plan', 'plan-2'), ActorRef::system(Channel::Host));
 

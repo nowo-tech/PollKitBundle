@@ -136,7 +136,8 @@ on MySQL / MariaDB.
 | `version` | integer | Bumped by every manager change (If-Match token) |
 
 Indexes: `idx_poll_subject (subject_kind, subject_id, id)` (keyset lists; UUID v7 ids grow with time),
-`idx_poll_due (status, closes_at)` (close-due sweep).
+`idx_poll_due (status, closes_at)` (close-due sweep), `idx_poll_creator (created_by, id)` (erasure and access
+requests of a creator).
 
 `<prefix>poll_option`: `id` string(36) PK, `poll_id` string(36), `position` integer, `label` string(200) nullable
 (text polls), `day` string(10) nullable (`Y-m-d`, date polls), `starts_at` / `ends_at` datetime nullable (date-time
@@ -196,6 +197,7 @@ CREATE TABLE nowo_poll (
     version INT NOT NULL,
     INDEX nowo_idx_poll_subject (subject_kind, subject_id, id),
     INDEX nowo_idx_poll_due (status, closes_at),
+    INDEX nowo_idx_poll_creator (created_by, id),
     PRIMARY KEY (id)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;
 
@@ -280,6 +282,7 @@ CREATE TABLE nowo_poll (
 );
 CREATE INDEX nowo_idx_poll_subject ON nowo_poll (subject_kind, subject_id, id);
 CREATE INDEX nowo_idx_poll_due ON nowo_poll (status, closes_at);
+CREATE INDEX nowo_idx_poll_creator ON nowo_poll (created_by, id);
 
 CREATE TABLE nowo_poll_option (
     id VARCHAR(36) NOT NULL,
@@ -340,6 +343,7 @@ CREATE TABLE nowo_poll (
 );
 CREATE INDEX nowo_idx_poll_subject ON nowo_poll (subject_kind, subject_id, id);
 CREATE INDEX nowo_idx_poll_due ON nowo_poll (status, closes_at);
+CREATE INDEX nowo_idx_poll_creator ON nowo_poll (created_by, id);
 
 CREATE TABLE nowo_poll_option (
     id VARCHAR(36) NOT NULL, poll_id VARCHAR(36) NOT NULL, position INTEGER NOT NULL, label VARCHAR(200) DEFAULT NULL,

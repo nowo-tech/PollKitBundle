@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Choisissez un fuseau horaire pour les réponses de jour et d'heure.
         timezone_invalid: Le fuseau horaire n'est pas valide.
         closes_in_past: La date de clôture doit être dans le futur.
+        closed_use_reopen: 'Le sondage est clos : rouvrez-le pour changer sa date de clôture.'
         opens_after_close: Le sondage ne peut pas s'ouvrir après sa clôture.
         copy_same_subject: Les sondages ne peuvent pas être copiés au même endroit.

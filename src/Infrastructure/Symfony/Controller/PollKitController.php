@@ -35,6 +35,8 @@ use Nowo\PollKitBundle\Infrastructure\Symfony\Ui\DateLabels;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Ui\OptionLines;
 use Nowo\PollKitBundle\Infrastructure\Symfony\Ui\PollViewBuilder;
 use Nowo\TransactionContract\ConcurrencyConflict;
+use Nowo\TransactionContract\ConflictCode;
+use Nowo\TransactionDoctrine\ConflictCodeResolver;
 use Nowo\UiKitBundle\View\Action;
 use Nowo\UiKitBundle\View\Column;
 use Nowo\UiKitBundle\View\Confirm;
@@ -143,7 +145,7 @@ final readonly class PollKitController
     #[Route('', name: PollViewBuilder::ROUTE_LIST, methods: ['GET'])]
     public function list(Request $request, string $kind, string $id): Response
     {
-        return $this->handle(function () use ($request, $kind, $id): Response {
+        return $this->handle($request, function () use ($request, $kind, $id): Response {
             $actor   = $this->actor(true);
             $subject = $this->subject($kind, $id);
             $before  = $request->query->get('before');
@@ -193,7 +195,7 @@ final readonly class PollKitController
     #[Route('/new', name: PollViewBuilder::ROUTE_CREATE, methods: ['GET', 'POST'])]
     public function create(Request $request, string $kind, string $id): Response
     {
-        return $this->handle(function () use ($request, $kind, $id): Response {
+        return $this->handle($request, function () use ($request, $kind, $id): Response {
             $actor    = $this->actor(false);
             $subject  = $this->subject($kind, $id);
             $resolved = $this->access->require($actor, PollAction::Create, $subject);
@@ -256,7 +258,7 @@ final readonly class PollKitController
     #[Route('/{poll}', name: PollViewBuilder::ROUTE_SHOW, methods: ['GET'])]
     public function show(Request $request, string $kind, string $id, string $poll): Response
     {
-        return $this->handle(function () use ($request, $kind, $id, $poll): Response {
+        return $this->handle($request, function () use ($request, $kind, $id, $poll): Response {
             $actor   = $this->actor(true);
             $details = $this->details($kind, $id, $poll, $actor);
             $card    = $this->views->card($details, $actor, $request->getLocale(), $request->getRequestUri());
@@ -285,7 +287,7 @@ final readonly class PollKitController
     #[Route('/{poll}/edit', name: PollViewBuilder::ROUTE_EDIT, methods: ['GET', 'POST'])]
     public function edit(Request $request, string $kind, string $id, string $poll): Response
     {
-        return $this->handle(function () use ($request, $kind, $id, $poll): Response {
+        return $this->handle($request, function () use ($request, $kind, $id, $poll): Response {
             $actor   = $this->actor(false);
             $details = $this->details($kind, $id, $poll, $actor);
             if (!$details->canManage) {
@@ -361,7 +363,7 @@ final readonly class PollKitController
     #[Route('/{poll}/vote', name: PollViewBuilder::ROUTE_VOTE, methods: ['POST'])]
     public function vote(Request $request, string $kind, string $id, string $poll): Response
     {
-        return $this->handle(function () use ($request, $kind, $id, $poll): Response {
+        return $this->handle($request, function () use ($request, $kind, $id, $poll): Response {
             $actor   = $this->actor(false);
             $details = $this->details($kind, $id, $poll, $actor);
             $back    = $this->back($request, $details);
@@ -405,7 +407,7 @@ final readonly class PollKitController
     #[Route('/{poll}/{action}', name: PollViewBuilder::ROUTE_ACTION, methods: ['GET', 'POST'])]
     public function action(Request $request, string $kind, string $id, string $poll, string $action): Response
     {
-        return $this->handle(function () use ($request, $kind, $id, $poll, $action): Response {
+        return $this->handle($request, function () use ($request, $kind, $id, $poll, $action): Response {
             if (!PollViewBuilder::isAction($action)) {
                 throw new PollNotFoundException();
             }
@@ -527,7 +529,7 @@ final readonly class PollKitController
      *
      * @param callable(): Response $page
      */
-    private function handle(callable $page): Response
+    private function handle(Request $request, callable $page): Response
     {
         try {
             return $page();
@@ -536,11 +538,14 @@ final readonly class PollKitController
         } catch (AccessDeniedException $e) {
             throw new AccessDeniedHttpException('Forbidden.', $e);
         } catch (ConcurrencyConflict $e) {
-            // CONFLICT_002: an attempt had already committed, so a blind retry may repeat it (the page must be reloaded).
-            $code = $e->committed ? 'CONFLICT_002' : 'CONFLICT_001';
+            // CONFLICT_002 when anything of this request already committed: an attempt of this unit, or earlier work of
+            // the host or another bundle in the same request (transaction-doctrine's request commit watermark, when the
+            // host enables `commit_detection`); a blind retry could repeat it, the page must be reloaded (REQ-RUNTIME-003).
+            $committed = ConflictCodeResolver::forRequest($request, $e) === ConflictCode::Committed;
+            $code      = $committed ? 'CONFLICT_002' : 'CONFLICT_001';
 
             $headers = ['X-Conflict-Code' => $code, 'Cache-Control' => 'no-store, private'];
-            if (!$e->committed) {
+            if (!$committed) {
                 // Only CONFLICT_001 invites a retry; CONFLICT_002 must reload the page instead (QPA-7).
                 $headers['Retry-After'] = (string) $e->retryAfterSeconds();
             }

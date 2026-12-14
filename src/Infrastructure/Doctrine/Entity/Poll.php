@@ -17,6 +17,7 @@ use Nowo\PollKitBundle\Infrastructure\Dbal\DbalPollStore;
 #[ORM\Table(name: 'poll')]
 #[ORM\Index(name: 'idx_poll_subject', columns: ['subject_kind', 'subject_id', 'id'])]
 #[ORM\Index(name: 'idx_poll_due', columns: ['status', 'closes_at'])]
+#[ORM\Index(name: 'idx_poll_creator', columns: ['created_by', 'id'])]
 class Poll
 {
     /**

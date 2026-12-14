@@ -30,6 +30,9 @@ final class OverridableStore implements PollStoreInterface
     /** @var (Closure(DateTimeImmutable, int): list<PollId>)|null */
     public ?Closure $dueForClose = null;
 
+    /** @var (Closure(): void)|null runs before the ballot is claimed (a concurrent change inside the unit) */
+    public ?Closure $beforeClaim = null;
+
     public function __construct(private readonly PollStoreInterface $inner)
     {
     }
@@ -81,6 +84,10 @@ final class OverridableStore implements PollStoreInterface
 
     public function claimBallot(PollId $poll, VoterRef $voter, BallotId $id, DateTimeImmutable $now): Ballot
     {
+        if ($this->beforeClaim instanceof Closure) {
+            ($this->beforeClaim)();
+        }
+
         return $this->inner->claimBallot($poll, $voter, $id, $now);
     }
 
@@ -127,5 +134,15 @@ final class OverridableStore implements PollStoreInterface
     public function forgetBallot(BallotId $ballot, ?string $tombstone): void
     {
         $this->inner->forgetBallot($ballot, $tombstone);
+    }
+
+    public function pollsCreatedBy(VoterRef $voter, int $limit, ?PollId $after = null): array
+    {
+        return $this->inner->pollsCreatedBy($voter, $limit, $after);
+    }
+
+    public function forgetCreator(PollId $poll, VoterRef $voter): bool
+    {
+        return $this->inner->forgetCreator($poll, $voter);
     }
 }

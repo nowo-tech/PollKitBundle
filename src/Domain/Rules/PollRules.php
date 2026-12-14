@@ -145,7 +145,12 @@ final readonly class PollRules
         }
         $errors = [];
         $this->texts($question, $description, $errors);
-        if ($closesAt instanceof DateTimeImmutable && $closesAt <= $now && !$this->sameInstant($closesAt, $poll->closesAt)) {
+        $sameClose = $closesAt instanceof DateTimeImmutable ? $this->sameInstant($closesAt, $poll->closesAt) : !$poll->closesAt instanceof DateTimeImmutable;
+        if ($poll->isClosed($now) && !$sameClose) {
+            // A closed poll (closed by hand or past its close date) changes its close date through reopen(), which
+            // dispatches PollReopenedEvent and writes its own audit entry (QPA-9).
+            $errors['closes_at'] = 'poll_kit.validation.closed_use_reopen';
+        } elseif ($closesAt instanceof DateTimeImmutable && $closesAt <= $now && !$sameClose) {
             $errors['closes_at'] = 'poll_kit.validation.closes_in_past';
         }
         $base  = $replace === null ? $poll->options : [];
@@ -365,7 +370,8 @@ final readonly class PollRules
     {
         $utc = new DateTimeZone('UTC');
         if ($value instanceof DateTimeImmutable) {
-            return $value->setTimezone($utc);
+            // Whole minutes only: two options a few seconds apart would show the same label (QPA-10).
+            return $value->format('s.u') === '00.000000' ? $value->setTimezone($utc) : null;
         }
         if (!is_string($value) || $value === '' || $timezone === null) {
             return null;
@@ -378,12 +384,38 @@ final readonly class PollRules
         foreach (self::LOCAL_FORMATS as $format) {
             $parsed = DateTimeImmutable::createFromFormat($format, $value, $zone);
             // A local time inside a DST gap does not exist: PHP would move it forward silently, so it is refused.
-            if ($parsed instanceof DateTimeImmutable && DateTimeImmutable::getLastErrors() === false && $parsed->format('Y-m-d H:i') === str_replace('T', ' ', substr($value, 0, 16))) {
+            // A local time inside a DST fold happens twice: ambiguous, refused too (pass an instant to choose) (QPA-10).
+            if ($parsed instanceof DateTimeImmutable && DateTimeImmutable::getLastErrors() === false && $parsed->format('Y-m-d H:i') === str_replace('T', ' ', substr($value, 0, 16)) && !$this->ambiguous($parsed, $zone)) {
                 return $parsed->setTimezone($utc);
             }
         }
 
         return null;
+    }
+
+    /**
+     * Whether the local wall time of `$at` also happens at another instant in `$zone` (a DST fold): any transition
+     * within a day around it whose offset change maps another instant onto the same wall time.
+     */
+    private function ambiguous(DateTimeImmutable $at, DateTimeZone $zone): bool
+    {
+        $ts          = $at->getTimestamp();
+        $wall        = $at->format('Y-m-d H:i');
+        $transitions = $zone->getTransitions($ts - 86400, $ts + 86400);
+        $offsets     = [];
+        foreach ($transitions === false ? [] : $transitions as $transition) {
+            $offsets[] = $transition['offset'];
+        }
+        foreach ($offsets as $a) {
+            foreach ($offsets as $b) {
+                $delta = $a - $b;
+                if ($delta !== 0 && (new DateTimeImmutable('@' . ($ts + $delta)))->setTimezone($zone)->format('Y-m-d H:i') === $wall) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

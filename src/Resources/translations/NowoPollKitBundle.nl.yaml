@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Kies een tijdzone voor dag- en tijdantwoorden.
         timezone_invalid: De tijdzone is niet geldig.
         closes_in_past: De sluitingsdatum moet in de toekomst liggen.
+        closed_use_reopen: 'De peiling is gesloten: heropen haar om de sluitingsdatum te wijzigen.'
         opens_after_close: De poll kan niet openen nadat hij gesloten is.
         copy_same_subject: Polls kunnen niet naar dezelfde plek worden gekopieerd.

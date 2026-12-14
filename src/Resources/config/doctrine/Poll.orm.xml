@@ -7,6 +7,7 @@
         <indexes>
             <index name="idx_poll_subject" columns="subject_kind,subject_id,id"/>
             <index name="idx_poll_due" columns="status,closes_at"/>
+            <index name="idx_poll_creator" columns="created_by,id"/>
         </indexes>
         <id name="id" type="string" column="id" length="36"/>
         <field name="subjectKind" type="string" column="subject_kind" length="64"/>

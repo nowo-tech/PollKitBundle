@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Escolha um fuso horário para as respostas de dia e hora.
         timezone_invalid: O fuso horário não é válido.
         closes_in_past: A data de fecho tem de ser no futuro.
+        closed_use_reopen: 'A sondagem está fechada: reabra-a para alterar a data de fecho.'
         opens_after_close: A sondagem não pode abrir depois de fechar.
         copy_same_subject: As sondagens não podem ser copiadas para o mesmo local.

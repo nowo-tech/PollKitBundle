@@ -113,6 +113,9 @@ deptrac:
       - Infrastructure
       - Psr
       - TransactionContract
+      # The controller maps a conflict to CONFLICT_001 / CONFLICT_002 with the request-level CommitLedger watermark
+      # (ConflictCodeResolver::forRequest(), REQ-RUNTIME-003 rule 6).
+      - TransactionDoctrine
       - SymfonyContracts
       - Symfony
       - UiPackages

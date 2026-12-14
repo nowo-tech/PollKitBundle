@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\PollKitBundle\Tests\Fixtures\Application;
 
+use Closure;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -14,9 +15,15 @@ final class RecordingDispatcher implements EventDispatcherInterface
     /** @var list<object> */
     public array $events = [];
 
+    /** @var (Closure(object): void)|null called for each event (a host listener) */
+    public ?Closure $listener = null;
+
     public function dispatch(object $event): object
     {
         $this->events[] = $event;
+        if ($this->listener instanceof Closure) {
+            ($this->listener)($event);
+        }
 
         return $event;
     }

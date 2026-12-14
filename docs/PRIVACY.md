@@ -57,11 +57,17 @@ with the polls the person created (`created_by`), which the host can find throug
   listed as voters;
 - an `access_check` listener may deny a poll: that ballot is left untouched and counted as skipped (handle it in
   the host, or run the erasure again once allowed);
-- the result reports how many ballots were deleted, tombstoned and skipped; the audit entry carries the counts only,
-  never the voter id.
+- polls the person created get a random tombstone in `created_by` (`PollView::$createdBy` becomes null, `manage_own`
+  no longer applies, `copySubject()` copies the null creator); a denied poll keeps it and is counted as skipped;
+- the result reports how many ballots were deleted, tombstoned and skipped and how many creators were forgotten; the
+  audit entry carries the counts only, never the voter id. The console command exits with code 3 when anything was
+  skipped.
 
-`forgetVoter()` does not touch `created_by` or texts the person typed into questions and labels: delete or reassign
-those polls through your own flow (`delete()`, `purgeSubject()`) when they must go. When a member leaves a subject
+For access requests, `PollQueries::ballotsOf()` lists the person's ballots and `PollQueries::pollsCreatedBy()` the
+polls they created (trusted channel; index `idx_poll_creator`).
+
+`forgetVoter()` does not touch texts the person typed into questions and labels: delete those polls through your own
+flow (`delete()`, `purgeSubject()`) when they must go. When a member leaves a subject
 without erasure, `withdrawFor()` removes their ballot from open polls.
 
 ## Retention

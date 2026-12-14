@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Escolle unha zona horaria para as respostas de día e hora.
         timezone_invalid: A zona horaria non é válida.
         closes_in_past: A data de peche debe estar no futuro.
+        closed_use_reopen: 'A enquisa está pechada: reábrea para cambiar a data de peche.'
         opens_after_close: A enquisa non se pode abrir despois de pecharse.
         copy_same_subject: As enquisas non se poden copiar ao mesmo lugar.

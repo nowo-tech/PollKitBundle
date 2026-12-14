@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Tria una zona horària per a les respostes de dia i hora.
         timezone_invalid: La zona horària no és vàlida.
         closes_in_past: La data de tancament ha de ser al futur.
+        closed_use_reopen: 'L''enquesta està tancada: reobre-la per canviar-ne la data de tancament.'
         opens_after_close: L'enquesta no es pot obrir després de tancar-se.
         copy_same_subject: Les enquestes no es poden copiar al mateix lloc.

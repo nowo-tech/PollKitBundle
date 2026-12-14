@@ -64,6 +64,22 @@ First release, planned as 0.1.0 (slice A of [CONTRACT.md](CONTRACT.md)).
 - FrankenPHP worker mode support (stateless services, no reset needed).
 - Symfony Flex recipe.
 
+- **Effects after the commit** (REQ-ARCH-001 rule 7): a DBAL middleware and an after-commit queue (the DrawKitBundle
+  pattern) hold events, audit and cache evictions until the host's outermost commit, drop them on a rollback or a
+  rolled-back savepoint, and run them at the next bundle write or at the request / command / message boundary; a
+  failing effect is logged. On DBAL 3 the bundle refuses to join a host transaction without `use_savepoints`.
+- **Erasure of creators**: `forgetVoter()` tombstones `created_by`; `PollQueries::pollsCreatedBy()` for access
+  requests; index `idx_poll_creator`; `voter:forget` exits 3 when a listener kept part of the data.
+- CI job on DBAL 3 (SQLite, MySQL 8.4, PostgreSQL).
+
 ### Security
 
 - Deny by default; the container build fails when the pages are on without an access checker or without form CSRF.
+- Every lookup by subject, voter or creator re-checks the stored value byte for byte (REQ-SEC-006), so a host table
+  with a folding collation never mixes look-alike identifiers.
+- A re-vote reads the stored choices with a locking read, so a second tab never answers "unchanged" from a stale
+  REPEATABLE READ snapshot.
+- Drafts are visible to managers only; ballot audit records of hidden-voters polls never name the voter; on such
+  polls `withdrawFor()` is for trusted channels only.
+- Date-time options are whole minutes and never an ambiguous DST-fold local time; a closed poll changes its close
+  date only through `reopen()`.

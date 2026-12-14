@@ -13,6 +13,7 @@ use Nowo\PollKitBundle\Application\Read\PurgeResult;
 use Nowo\PollKitBundle\Domain\Enum\CloseReason;
 use Nowo\PollKitBundle\Domain\Enum\PollAction;
 use Nowo\PollKitBundle\Domain\Enum\PollStatus;
+use Nowo\PollKitBundle\Domain\Enum\VoterVisibility;
 use Nowo\PollKitBundle\Domain\Event\BallotCastEvent;
 use Nowo\PollKitBundle\Domain\Event\BallotsResetEvent;
 use Nowo\PollKitBundle\Domain\Event\BallotWithdrawnEvent;
@@ -334,7 +335,7 @@ final readonly class PollOperations
             $this->effects->forgetTally($id);
             $this->effects->dispatch(new BallotCastEvent($id, $poll->subject, $actor, $voter, $receipt->ballot->revision, $receipt->ballot->revision > 1));
             if ($this->settings->auditBallots) {
-                $this->effects->audit('ballot.cast', $actor, $poll->subject, $id, ['revision' => $receipt->ballot->revision]);
+                $this->effects->audit('ballot.cast', $this->ballotActor($poll, $actor), $poll->subject, $id, ['revision' => $receipt->ballot->revision]);
             }
         }
 
@@ -366,7 +367,7 @@ final readonly class PollOperations
             $this->effects->forgetTally($id);
             $this->effects->dispatch(new BallotWithdrawnEvent($id, $poll->subject, $actor, $voter));
             if ($this->settings->auditBallots) {
-                $this->effects->audit('ballot.withdraw', $actor, $poll->subject, $id);
+                $this->effects->audit('ballot.withdraw', $this->ballotActor($poll, $actor), $poll->subject, $id);
             }
         }
 
@@ -374,8 +375,9 @@ final readonly class PollOperations
     }
 
     /**
-     * Removes a departed member's ballot (QQ-PK-3): host channel (console, host code) or `Manage`. Open polls only;
-     * a closed poll keeps the ballot (its result is final). Returns whether a ballot was deleted.
+     * Removes a departed member's ballot (QQ-PK-3): host channel (console, host code), or `Manage` on a poll whose voters
+     * are public; on a hidden-voters poll only a trusted channel may, so a web manager cannot probe who voted (QPA-6).
+     * Open polls only; a closed poll keeps the ballot (its result is final). Returns whether a ballot was deleted.
      *
      * @throws PollNotFoundException
      * @throws AccessDeniedException
@@ -383,7 +385,7 @@ final readonly class PollOperations
     public function withdrawFor(PollId $id, VoterRef $voter, ActorRef $actor): bool
     {
         $poll = $this->store->find($id) ?? throw new PollNotFoundException();
-        $this->access->trusted($actor, PollAction::Manage, $poll->subject, $poll->view($this->now()), true);
+        $this->access->trusted($actor, PollAction::Manage, $poll->subject, $poll->view($this->now()), $poll->voterVisibility !== VoterVisibility::Hidden);
         // @igor-ignore - WriteRunnerInterface::write() runs the closure in one write unit and returns; it is never kept.
         $deleted = $this->writer->write(function () use ($id, $voter): bool {
             $poll = $this->locked($id, false);
@@ -401,7 +403,8 @@ final readonly class PollOperations
 
     /**
      * Copies the polls of a subject to another one without ballots (first consumer app): host channel only; new
-     * ids, open, dates cleared, the same question, options, rule and policies. Returns the new ids.
+     * ids, drafts stay drafts and the rest is open, dates cleared, the same question, options, rule, policies and
+     * creator (a forgotten creator stays forgotten). Returns the new ids.
      *
      * @throws AccessDeniedException
      * @throws InvalidPollException when both subjects are the same
@@ -423,7 +426,8 @@ final readonly class PollOperations
             $new = $this->writer->write(function () use ($ids, $to): array {
                 $created = [];
                 foreach ($ids as $id) {
-                    $poll = $this->store->find($id);
+                    // The source under a shared lock: a concurrent erasure of its creator is either before or after.
+                    $poll = $this->store->lock($id, false);
                     if (!$poll instanceof Poll) {
                         continue;
                     }
@@ -477,7 +481,8 @@ final readonly class PollOperations
      * are deleted; ballots in closed polls keep counting under a random tombstone that matches no voter. Each poll is
      * locked and its state read inside the write unit, so a poll closing meanwhile tombstones instead of deleting.
      * An `access_check` listener may deny a poll (its ballot is kept and counted as skipped). The audit entry holds
-     * the counts only, never the voter id.
+     * the counts only, never the voter id. Then the polls the voter created keep their texts but their `created_by`
+     * becomes a random tombstone (the creator reads as unknown, `createdBy` null).
      *
      * @throws AccessDeniedException
      */
@@ -486,7 +491,7 @@ final readonly class PollOperations
         if (!$actor->channel->isTrusted()) {
             throw new AccessDeniedException();
         }
-        $counts  = ['deleted' => 0, 'tombstoned' => 0, 'skipped' => 0];
+        $counts  = ['deleted' => 0, 'tombstoned' => 0, 'skipped' => 0, 'creator' => 0];
         $touched = [];
         $after   = null;
         do {
@@ -518,9 +523,27 @@ final readonly class PollOperations
         foreach ($touched as $id) {
             $this->effects->forgetTally($id);
         }
+        // The polls the voter created: `created_by` becomes a random tombstone (QPA-4).
+        $after = null;
+        do {
+            $polls = $this->store->pollsCreatedBy($voter, $this->settings->chunk, $after);
+            foreach ($polls as $poll) {
+                $after = $poll->id;
+                if (!$this->access->permits($actor, PollAction::Manage, $poll->subject, $poll->view($this->now()))) {
+                    ++$counts['skipped'];
+
+                    continue;
+                }
+                // @igor-ignore - WriteRunnerInterface::write() runs the closure in one write unit and returns; it is never kept.
+                $forgotten = $this->writer->write(fn (): bool => $this->store->lock($poll->id, true) instanceof Poll && $this->store->forgetCreator($poll->id, $voter));
+                if ($forgotten) {
+                    ++$counts['creator'];
+                }
+            }
+        } while (count($polls) === $this->settings->chunk);
         $this->effects->audit('voter.forget', $actor, null, null, $counts);
 
-        return new ForgetResult($counts['deleted'], $counts['tombstoned'], $counts['skipped']);
+        return new ForgetResult($counts['deleted'], $counts['tombstoned'], $counts['skipped'], $counts['creator']);
     }
 
     /**
@@ -612,6 +635,15 @@ final readonly class PollOperations
         }
 
         return $poll;
+    }
+
+    /**
+     * The actor recorded in a ballot audit entry (owner decision 2026-12-14): the voter on a public-voters poll, the
+     * system actor of the same channel on a hidden-voters poll (its audit never names who voted).
+     */
+    private function ballotActor(Poll $poll, ActorRef $actor): ActorRef
+    {
+        return $poll->voterVisibility === VoterVisibility::Hidden ? ActorRef::system($actor->channel) : $actor;
     }
 
     /**

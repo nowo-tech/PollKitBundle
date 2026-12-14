@@ -175,8 +175,11 @@ tag; Dependabot / Renovate keep the lock of the dev tools current.
 - **Tally cache**: a result may be up to `results.cache_ttl` seconds old.
 - **Subject ids with `/`**: not addressable by the pages (404); use the component or the API.
 - **Console**: `forgetVoter` and `closeDue` cannot be vetoed by a listener; any shell user can run them.
-- **Effects inside host transactions**: events are dispatched before the host commits
-  ([CONCURRENCY.md](CONCURRENCY.md#host-transactions)).
+- **Effects inside host transactions**: events, audit and cache evictions wait for the host's outermost commit and are
+  dropped on its rollback ([CONCURRENCY.md](CONCURRENCY.md#host-transactions)).
+- **Incomplete erasure**: when a listener denies some polls, `nowo:poll-kit:voter:forget` prints a warning and exits
+  with code 3 (`VoterForgetCommand::EXIT_INCOMPLETE`), never 0; a scheduled erasure job must treat it as a failure and
+  run again once allowed.
 
 ## Release security checklist (12.4.1)
 

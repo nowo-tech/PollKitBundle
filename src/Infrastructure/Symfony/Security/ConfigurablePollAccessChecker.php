@@ -46,7 +46,7 @@ final readonly class ConfigurablePollAccessChecker implements PollAccessCheckerI
         return $action === PollAction::Manage
             && $this->manageOwn
             && $poll instanceof PollView
-            && $poll->createdBy->id === $user->getUserIdentifier();
+            && $poll->createdBy?->id === $user->getUserIdentifier();
     }
 
     /**

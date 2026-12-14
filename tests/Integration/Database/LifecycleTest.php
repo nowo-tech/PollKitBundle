@@ -49,7 +49,11 @@ final class LifecycleTest extends DatabaseTestCase
         $id    = $this->textPoll(draft: true);
         $owner = self::actor('owner');
         self::assertSame(PollStatus::Draft, $this->h->queries->show($id, $owner)->view->status);
-        self::assertFalse($this->h->queries->show($id, self::actor('alice'))->canVote);
+        try {
+            $this->h->queries->show($id, self::actor('alice'));
+            self::fail('A member saw a draft.');
+        } catch (PollNotFoundException) {
+        }
         $this->expectNotOpen(fn (): Poll => $this->h->operations->close($id, $owner));
         $this->expectNotOpen(fn (): Poll => $this->h->operations->reopen($id, $owner));
 

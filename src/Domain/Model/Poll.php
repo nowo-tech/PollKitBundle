@@ -33,7 +33,7 @@ final readonly class Poll
         public ?DateTimeImmutable $opensAt,
         public ?DateTimeImmutable $closesAt,
         public ?DateTimeImmutable $closedAt,
-        public VoterRef $createdBy,
+        public ?VoterRef $createdBy,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
         public int $version,
@@ -164,7 +164,8 @@ final readonly class Poll
     }
 
     /**
-     * A copy for another subject (first consumer app): new ids, open, dates cleared, version 1.
+     * A copy for another subject (first consumer app): new ids, a draft stays a draft and anything else is open, dates
+     * cleared, version 1; a forgotten creator (null) stays forgotten.
      *
      * @param list<PollOption> $options the copied options with new ids
      */
@@ -175,7 +176,7 @@ final readonly class Poll
             $subject,
             $this->question,
             $this->description,
-            PollStatus::Open,
+            $this->status === PollStatus::Draft ? PollStatus::Draft : PollStatus::Open,
             $this->choice,
             $this->optionKind,
             $this->timezone,

@@ -21,4 +21,12 @@ interface WriteRunnerInterface
      * @return T
      */
     public function write(callable $work): mixed;
+
+    /**
+     * Runs `$work` once the current write is durable (REQ-ARCH-001 rule 7): at once outside a host transaction; inside
+     * one, after the host's outermost commit (dropped if the host rolls back, or rolls back the savepoint it ran in).
+     *
+     * @param callable(): void $work
+     */
+    public function afterCommit(callable $work): void;
 }

@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Aukeratu ordu-zona bat egun eta ordu erantzunetarako.
         timezone_invalid: Ordu-zona ez da baliozkoa.
         closes_in_past: Itxiera-data etorkizunean egon behar da.
+        closed_use_reopen: 'Inkesta itxita dago: ireki berriro itxiera-data aldatzeko.'
         opens_after_close: Inkesta ezin da itxi ondoren ireki.
         copy_same_subject: Inkestak ezin dira leku berean kopiatu.

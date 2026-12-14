@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Elige una zona horaria para las respuestas de día y hora.
         timezone_invalid: La zona horaria no es válida.
         closes_in_past: La fecha de cierre debe estar en el futuro.
+        closed_use_reopen: 'La encuesta está cerrada: reábrela para cambiar su fecha de cierre.'
         opens_after_close: La encuesta no puede abrirse después de cerrarse.
         copy_same_subject: Las encuestas no se pueden copiar al mismo lugar.

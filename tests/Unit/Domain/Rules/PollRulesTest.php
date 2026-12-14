@@ -157,10 +157,13 @@ final class PollRulesTest extends TestCase
         self::assertSame('2026-03-29 01:00', $options[1]->startsAt?->format('Y-m-d H:i'));
     }
 
-    public function testDstOverlapAccepted(): void
+    public function testDstFoldIsRefusedAndItsNeighboursAccepted(): void
     {
-        $options = $this->create(kind: OptionKind::DateTime, inputs: [OptionInput::dateTime('2026-10-25 02:30'), OptionInput::dateTime('2026-10-25 04:30')], timezone: self::MADRID);
+        // QPA-10: 02:30 happens twice in Madrid on 2026-10-25 (ambiguous); 01:30 and 03:30 happen once.
+        $errors = $this->errors(fn (): array => $this->create(kind: OptionKind::DateTime, inputs: [OptionInput::dateTime('2026-10-25 02:30'), OptionInput::dateTime('2026-10-25 04:30')], timezone: self::MADRID));
+        self::assertSame(['options[0]' => 'poll_kit.validation.option_datetime'], $errors);
 
+        $options = $this->create(kind: OptionKind::DateTime, inputs: [OptionInput::dateTime('2026-10-25 01:30'), OptionInput::dateTime('2026-10-25 03:30')], timezone: self::MADRID);
         self::assertCount(2, $options);
     }
 
@@ -482,8 +485,8 @@ final class PollRulesTest extends TestCase
         $edited = $this->edit($poll, closesAt: $past);
         self::assertSame($past->getTimestamp(), $edited->closesAt?->getTimestamp());
 
-        // A different past instant is not.
-        self::assertSame(['closes_at' => 'poll_kit.validation.closes_in_past'], $this->errors(fn (): Poll => $this->edit($poll, closesAt: DomainFactory::time('2026-05-02'))));
+        // A different instant goes through reopen() once the poll is effectively closed (QPA-9).
+        self::assertSame(['closes_at' => 'poll_kit.validation.closed_use_reopen'], $this->errors(fn (): Poll => $this->edit($poll, closesAt: DomainFactory::time('2026-05-02'))));
     }
 
     public function testEditLimits(): void

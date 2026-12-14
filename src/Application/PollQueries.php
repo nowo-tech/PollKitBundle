@@ -11,6 +11,7 @@ use Nowo\PollKitBundle\Application\Read\PollResults;
 use Nowo\PollKitBundle\Application\Read\PollSummary;
 use Nowo\PollKitBundle\Application\Read\VoterPage;
 use Nowo\PollKitBundle\Domain\Enum\PollAction;
+use Nowo\PollKitBundle\Domain\Enum\PollStatus;
 use Nowo\PollKitBundle\Domain\Enum\VoterVisibility;
 use Nowo\PollKitBundle\Domain\Exception\AccessDeniedException;
 use Nowo\PollKitBundle\Domain\Exception\InvalidValueException;
@@ -66,10 +67,11 @@ final readonly class PollQueries
      */
     public function show(PollId $id, ActorRef $actor): PollDetails
     {
-        $poll     = $this->store->find($id) ?? throw new PollNotFoundException();
-        $now      = $this->now();
-        $view     = $poll->view($now);
-        $subject  = $this->access->subject($actor, $poll->subject, $view);
+        $poll    = $this->store->find($id) ?? throw new PollNotFoundException();
+        $now     = $this->now();
+        $view    = $poll->view($now);
+        $subject = $this->access->subject($actor, $poll->subject, $view);
+        $this->refuseHiddenDraft($poll, $view, $actor);
         $voter    = $actor->voter();
         $mine     = $voter instanceof VoterRef ? $this->store->findBallot($poll->id, $voter) : null;
         $manager  = $this->access->allows($actor, PollAction::Manage, $poll->subject, $view);
@@ -106,12 +108,22 @@ final readonly class PollQueries
         } catch (InvalidValueException) {
             $before = null;
         }
-        $polls = $this->store->listForSubject($subject, $before, $limit + 1);
-        $more  = count($polls) > $limit;
         $now   = $this->now();
         $voter = $actor->voter();
+        // Drafts are listed for managers only (owner decision 2026-12-14): the scan goes on past hidden drafts.
+        $shown = [];
+        do {
+            $polls = $this->store->listForSubject($subject, $before, $limit + 1);
+            foreach ($polls as $poll) {
+                $before = $poll->id;
+                if (!$this->hiddenDraft($poll, $poll->view($now), $actor)) {
+                    $shown[] = $poll;
+                }
+            }
+        } while (count($polls) === $limit + 1 && count($shown) <= $limit);
+        $more  = count($shown) > $limit;
         $items = [];
-        foreach ($more ? array_slice($polls, 0, $limit) : $polls as $poll) {
+        foreach (array_slice($shown, 0, $limit) as $poll) {
             $items[] = new PollSummary($poll, $poll->effectiveStatus($now), $voter instanceof VoterRef && $this->store->findBallot($poll->id, $voter) instanceof Ballot);
         }
         $next = $more && $items !== [] ? $items[count($items) - 1]->poll->id->value : null;
@@ -204,6 +216,22 @@ final readonly class PollQueries
     }
 
     /**
+     * The polls a voter created, for a GDPR access request (host channel only; keyset by poll id).
+     *
+     * @throws AccessDeniedException
+     *
+     * @return list<Poll>
+     */
+    public function pollsCreatedBy(VoterRef $voter, ActorRef $actor, ?PollId $after = null, ?int $limit = null): array
+    {
+        if (!$actor->channel->isTrusted()) {
+            throw new AccessDeniedException();
+        }
+
+        return $this->store->pollsCreatedBy($voter, max(1, min(1000, $limit ?? $this->settings->chunk)), $after);
+    }
+
+    /**
      * The poll when the actor may see it.
      *
      * @throws PollNotFoundException
@@ -211,9 +239,31 @@ final readonly class PollQueries
     private function visible(PollId $id, ActorRef $actor): Poll
     {
         $poll = $this->store->find($id) ?? throw new PollNotFoundException();
-        $this->access->subject($actor, $poll->subject, $poll->view($this->now()));
+        $view = $poll->view($this->now());
+        $this->access->subject($actor, $poll->subject, $view);
+        $this->refuseHiddenDraft($poll, $view, $actor);
 
         return $poll;
+    }
+
+    /**
+     * Whether the poll is a draft the actor may not manage (owner decision 2026-12-14: drafts are for managers only).
+     */
+    private function hiddenDraft(Poll $poll, PollView $view, ActorRef $actor): bool
+    {
+        return $view->status === PollStatus::Draft && !$this->access->allows($actor, PollAction::Manage, $poll->subject, $view);
+    }
+
+    /**
+     * A draft the actor may not manage reads as unknown.
+     *
+     * @throws PollNotFoundException
+     */
+    private function refuseHiddenDraft(Poll $poll, PollView $view, ActorRef $actor): void
+    {
+        if ($this->hiddenDraft($poll, $view, $actor)) {
+            throw new PollNotFoundException();
+        }
     }
 
     /**

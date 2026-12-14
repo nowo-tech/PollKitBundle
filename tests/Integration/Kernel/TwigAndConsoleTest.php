@@ -12,12 +12,15 @@ use Nowo\PollKitBundle\Domain\Model\ActorRef;
 use Nowo\PollKitBundle\Domain\Model\OptionInput;
 use Nowo\PollKitBundle\Domain\Model\PollId;
 use Nowo\PollKitBundle\Domain\Model\SubjectRef;
+use Nowo\PollKitBundle\Infrastructure\Symfony\Command\VoterForgetCommand;
 use Nowo\PollKitBundle\Tests\Fixtures\Host\AccessListener;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+
+use function preg_replace;
 
 /**
  * The Twig functions and UX components on a host page (with and without the pages) and the console commands.
@@ -158,6 +161,11 @@ final class TwigAndConsoleTest extends KernelTestCase
         self::assertSame(Command::FAILURE, $forget->execute(['voter' => 'alice']));
         self::assertSame(Command::SUCCESS, $forget->execute(['voter' => 'alice', '--yes' => true]));
         self::assertStringContainsString('1 ballot(s) anonymised', $forget->getDisplay());
+        // QPA-13: a listener keeping part of the data makes the erasure incomplete: warning and a distinct exit code.
+        $this->listener()->deny = ['system'];
+        self::assertSame(VoterForgetCommand::EXIT_INCOMPLETE, $forget->execute(['voter' => 'owner', '--yes' => true]));
+        self::assertStringContainsString('The erasure is not complete.', (string) preg_replace('/\s+/', ' ', $forget->getDisplay()));
+        $this->listener()->deny = [];
 
         $purge = $this->command('nowo:poll-kit:purge-subject');
         self::assertSame(Command::INVALID, $purge->execute(['kind' => 'Bad Kind', 'id' => 'x']));

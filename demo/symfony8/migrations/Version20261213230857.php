@@ -45,6 +45,7 @@ final class Version20261213230857 extends AbstractMigration
                 id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_0900_bin`,
                 INDEX nowo_idx_poll_subject (subject_kind, subject_id, id),
                 INDEX nowo_idx_poll_due (status, closes_at),
+                INDEX nowo_idx_poll_creator (created_by, id),
                 PRIMARY KEY (id)
             ) DEFAULT CHARACTER SET utf8mb4
         SQL);

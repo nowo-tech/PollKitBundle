@@ -28,6 +28,9 @@ use function sprintf;
 #[AsCommand(name: 'nowo:poll-kit:voter:forget', description: 'Erase a voter from every poll')]
 final class VoterForgetCommand extends Command
 {
+    /** Exit code when an `access_check` listener kept part of the voter's data (the erasure is not complete). */
+    public const EXIT_INCOMPLETE = 3;
+
     /**
      * Builds the command.
      */
@@ -66,8 +69,15 @@ final class VoterForgetCommand extends Command
             return Command::FAILURE;
         }
         // The console channel is trusted: a listener may skip polls, the call itself is never refused.
-        $result = $this->operations->forgetVoter($voter, ActorRef::system(Channel::Console));
-        $io->success(sprintf('%d ballot(s) deleted, %d ballot(s) anonymised, %d ballot(s) skipped (access denied).', $result->deleted, $result->tombstoned, $result->skipped));
+        $result  = $this->operations->forgetVoter($voter, ActorRef::system(Channel::Console));
+        $summary = sprintf('%d ballot(s) deleted, %d ballot(s) anonymised, %d poll creator(s) anonymised, %d item(s) skipped (access denied).', $result->deleted, $result->tombstoned, $result->creatorForgotten, $result->skipped);
+        if ($result->skipped > 0) {
+            // The erasure is incomplete: an access_check listener kept some polls. A distinct exit code for schedulers.
+            $io->warning($summary . ' The erasure is not complete.');
+
+            return self::EXIT_INCOMPLETE;
+        }
+        $io->success($summary);
 
         return Command::SUCCESS;
     }

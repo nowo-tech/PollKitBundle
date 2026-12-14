@@ -64,7 +64,7 @@ final class PollTest extends TestCase
 
         self::assertSame(PollStatus::Closed, $view->status);
         self::assertSame(3, $view->version);
-        self::assertSame('alice', $view->createdBy->id);
+        self::assertSame('alice', $view->createdBy?->id);
         self::assertSame(ResultsVisibility::AfterVote, $view->resultsVisibility);
         self::assertSame(VoterVisibility::Hidden, $view->voterVisibility);
         self::assertSame('event:42', $view->subject->key());

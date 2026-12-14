@@ -28,9 +28,9 @@ final class PollAccessCheckersTest extends TestCase
         return new SubjectRef('event', '1');
     }
 
-    private static function view(string $creator): PollView
+    private static function view(?string $creator): PollView
     {
-        return new PollView(new PollId('00000000-0000-4000-8000-000000000001'), self::subject(), PollStatus::Open, new VoterRef($creator), ResultsVisibility::Always, VoterVisibility::Public, null, 1);
+        return new PollView(new PollId('00000000-0000-4000-8000-000000000001'), self::subject(), PollStatus::Open, $creator === null ? null : new VoterRef($creator), ResultsVisibility::Always, VoterVisibility::Public, null, 1);
     }
 
     public function testDenyAll(): void
@@ -68,6 +68,7 @@ final class PollAccessCheckersTest extends TestCase
         $on = new ConfigurablePollAccessChecker([], true);
         self::assertTrue($on->can($user, PollAction::Manage, self::subject(), self::view('creator')));
         self::assertFalse($on->can($user, PollAction::Manage, self::subject(), self::view('other')));
+        self::assertFalse($on->can($user, PollAction::Manage, self::subject(), self::view(null)), 'a forgotten creator manages nothing');
         self::assertFalse($on->can($user, PollAction::Manage, self::subject()));
         self::assertFalse($on->can($user, PollAction::View, self::subject(), self::view('creator')));
 

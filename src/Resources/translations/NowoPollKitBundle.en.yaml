@@ -142,5 +142,6 @@ poll_kit:
         timezone_required: Choose a time zone for day and time answers.
         timezone_invalid: The time zone is not valid.
         closes_in_past: The close date must be in the future.
+        closed_use_reopen: 'The poll is closed: reopen it to change its close date.'
         opens_after_close: The poll cannot open after it closes.
         copy_same_subject: Polls cannot be copied to the same place.

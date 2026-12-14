@@ -129,4 +129,17 @@ interface PollStoreInterface
      * Erases a ballot: deleted, or (`$tombstone`) kept with the voter id replaced by the tombstone id.
      */
     public function forgetBallot(BallotId $ballot, ?string $tombstone): void;
+
+    /**
+     * The polls a voter created, by id (GDPR access request; keyset after `$after`; exact creator id).
+     *
+     * @return list<Poll>
+     */
+    public function pollsCreatedBy(VoterRef $voter, int $limit, ?PollId $after = null): array;
+
+    /**
+     * Replaces the creator of a poll by a random tombstone when it is still exactly `$voter` (GDPR erasure); returns
+     * whether the row changed.
+     */
+    public function forgetCreator(PollId $poll, VoterRef $voter): bool;
 }

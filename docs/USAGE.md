@@ -145,7 +145,11 @@ nowo_poll_kit:
 ```
 
 Membership is asked on every call, never cached on a ballot: a member who leaves loses access at once, and their
-ballot keeps counting until you call `withdrawFor()` (open polls only).
+ballot keeps counting until you call `withdrawFor()` (open polls only). On a poll with hidden voters only a trusted
+channel (`host`, `console`) may call `withdrawFor()`: a web manager would learn who voted from its answer.
+
+Drafts are visible to managers only: other actors get "not found" from `show()`, `myBallot()` and `results()`, and
+`listForSubject()` leaves drafts out of their pages.
 
 ### The access_check event
 
@@ -430,7 +434,7 @@ its scaffold, view model and blocks, and the page contract.
 | --- | --- | --- |
 | `nowo:poll-kit:close-due` | Closes the open polls whose close date passed (`closedAt` = the close date), dispatches `PollClosedEvent` (reason `due`), audits | 0, 1 on a bundle failure |
 | `nowo:poll-kit:purge-subject <kind> <id> [--yes]` | Deletes every poll of the subject with its ballots, in chunks | 0; 2 invalid subject; 1 not confirmed or denied |
-| `nowo:poll-kit:voter:forget <voterId> [--yes]` | GDPR erasure: deletes ballots in open polls, tombstones them in closed polls | 0; 2 invalid id; 1 not confirmed |
+| `nowo:poll-kit:voter:forget <voterId> [--yes]` | GDPR erasure: deletes ballots in open polls, tombstones them in closed polls, forgets the voter as creator | 0; 2 invalid id; 1 not confirmed; 3 incomplete (a listener denied some polls) |
 
 Without `--yes` the destructive commands ask for confirmation (and refuse in non-interactive mode). They act as the
 system actor on the `console` channel; an `access_check` listener can deny the purge.

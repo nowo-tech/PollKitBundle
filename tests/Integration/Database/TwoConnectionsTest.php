@@ -7,11 +7,17 @@ namespace Nowo\PollKitBundle\Tests\Integration\Database;
 use Doctrine\DBAL\Connection;
 use Nowo\PollKitBundle\Domain\Enum\PollStatus;
 use Nowo\PollKitBundle\Domain\Model\BallotId;
+use Nowo\PollKitBundle\Domain\Model\OptionId;
 use Nowo\PollKitBundle\Domain\Model\PollId;
 use Nowo\PollKitBundle\Domain\Model\VoterRef;
+use Nowo\PollKitBundle\Infrastructure\Dbal\DbalPollStore;
+use Nowo\PollKitBundle\Infrastructure\Dbal\TableNames;
 use Nowo\PollKitBundle\Tests\Fixtures\Application\Harness;
+use Nowo\PollKitBundle\Tests\Fixtures\Application\OverridableStore;
 use Nowo\PollKitBundle\Tests\Support\TestDatabase;
 use Nowo\TransactionContract\ConcurrencyConflict;
+
+use function array_map;
 
 /**
  * REQ-RUNTIME-003 with a second connection on a real server (MySQL, MariaDB, PostgreSQL; skipped on SQLite): a vote
@@ -115,5 +121,28 @@ final class TwoConnectionsTest extends DatabaseTestCase
         }
         self::assertSame(3, $this->h->store->countBallots($id));
         self::assertNull($this->h->store->findBallot($id, new VoterRef('ALICE')));
+    }
+
+    public function testASecondTabSeesTheChoiceTheFirstTabJustCommitted(): void
+    {
+        // QPA-2: alice voted Pizza. Her second tab votes Pizza again while her first tab switches to Sushi and commits
+        // after the second tab's unit began (its MySQL / MariaDB snapshot is older). The second tab must see Sushi
+        // and store Pizza, never answer "unchanged" while Sushi is stored.
+        $id      = $this->textPoll();
+        $options = $this->h->queries->show($id, self::actor('alice'))->poll->options;
+        $this->h->operations->vote($id, [$options[0]->id], self::actor('alice'));
+        $store              = new OverridableStore(new DbalPollStore($this->connection, new TableNames()));
+        $tab                = new Harness($this->connection, store: $store);
+        $first              = new Harness($this->other);
+        $store->beforeClaim = static function () use ($first, $id, $options, &$store): void {
+            $store->beforeClaim = null;
+            $first->operations->vote($id, [$options[1]->id], self::actor('alice'));
+        };
+
+        $receipt = $tab->operations->vote($id, [$options[0]->id], self::actor('alice'));
+
+        self::assertTrue($receipt->changed);
+        self::assertSame([$options[0]->id->value], array_map(static fn (OptionId $o): string => $o->value, $this->h->store->findBallot($id, new VoterRef('alice'))->choices ?? []));
+        self::assertSame(3, $receipt->ballot->revision);
     }
 }

@@ -24,6 +24,9 @@ use Nowo\PollKitBundle\Domain\Port\PollVoterDirectoryInterface;
 use Nowo\PollKitBundle\Domain\Port\RelativeTimeInterface;
 use Nowo\PollKitBundle\Domain\Port\WriteRunnerInterface;
 use Nowo\PollKitBundle\Domain\Rules\PollRules;
+use Nowo\PollKitBundle\Infrastructure\Dbal\AfterCommit\AfterCommitBoundaryListener;
+use Nowo\PollKitBundle\Infrastructure\Dbal\AfterCommit\AfterCommitMiddleware;
+use Nowo\PollKitBundle\Infrastructure\Dbal\AfterCommit\AfterCommitQueue;
 use Nowo\PollKitBundle\Infrastructure\Dbal\ConnectionOnlyRegistry;
 use Nowo\PollKitBundle\Infrastructure\Dbal\DbalPollStore;
 use Nowo\PollKitBundle\Infrastructure\Dbal\DbalWriteRunner;
@@ -121,7 +124,7 @@ final class ServiceDefinitions
         if ($cache instanceof Reference) {
             $container->setDefinition(self::P . 'tally_cache', new Definition(Psr6TallyCache::class, [new Reference((string) $config['results']['cache_pool']), $config['results']['cache_ttl']]));
         }
-        $container->setDefinition(PollEffects::class, new Definition(PollEffects::class, [new Reference(PollAuditSinkInterface::class), $clock, $events, $cache]));
+        $container->setDefinition(PollEffects::class, (new Definition(PollEffects::class, [new Reference(PollAuditSinkInterface::class), $clock, new Reference(WriteRunnerInterface::class), $events, $cache, $logger]))->addTag('monolog.logger', ['channel' => self::CHANNEL]));
         $container->setDefinition(PollOperations::class, (new Definition(PollOperations::class, [
             new Reference(PollStoreInterface::class),
             new Reference(WriteRunnerInterface::class),
@@ -172,9 +175,27 @@ final class ServiceDefinitions
             null,
             new Reference('nowo_transaction_doctrine.commit_ledger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ]))->addTag('monolog.logger', ['channel' => self::CHANNEL]));
+        // Events, audit and cache eviction after the host's outermost commit when a unit joins a host transaction
+        // (REQ-ARCH-001 rule 7). The middleware wraps the host's connections; it only reports commits, rollbacks and
+        // DBAL savepoint rollbacks / releases, and holds work only for the bundle's write runner.
+        $container->setDefinition(AfterCommitQueue::class, (new Definition(AfterCommitQueue::class, [$logger]))
+            ->addTag('kernel.reset', ['method' => 'reset'])
+            ->addTag('monolog.logger', ['channel' => self::CHANNEL]));
+        $boundary = (new Definition(AfterCommitBoundaryListener::class, [new Reference(AfterCommitQueue::class)]))
+            ->addTag('kernel.event_listener', ['event' => 'kernel.finish_request', 'method' => 'onFinishRequest', 'priority' => -1024])
+            ->addTag('kernel.event_listener', ['event' => 'kernel.terminate', 'method' => 'onBoundary', 'priority' => -1024])
+            ->addTag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'onBoundary', 'priority' => -1024]);
+        foreach (['Symfony\Component\Messenger\Event\WorkerMessageHandledEvent', 'Symfony\Component\Messenger\Event\WorkerMessageFailedEvent'] as $event) {
+            $boundary->addTag('kernel.event_listener', ['event' => $event, 'method' => 'onBoundary', 'priority' => -1024]);
+        }
+        $container->setDefinition(AfterCommitBoundaryListener::class, $boundary);
+        $container->setDefinition(AfterCommitMiddleware::class, (new Definition(AfterCommitMiddleware::class, [new Reference(AfterCommitQueue::class)]))
+            ->addTag('doctrine.middleware'));
         $container->setDefinition(DbalWriteRunner::class, new Definition(DbalWriteRunner::class, [
             new Reference($p . 'write_unit'),
             (new Definition(DoctrineTransactionRunner::class))->setFactory([DoctrineTransactionRunner::class, 'forConnection'])->setArguments([new Reference($p . 'connection'), 1, $logger]),
+            new Reference($p . 'connection'),
+            new Reference(AfterCommitQueue::class),
         ]));
         $container->setAlias(WriteRunnerInterface::class, DbalWriteRunner::class);
         $container->setDefinition(SchemaListener::class, (new Definition(SchemaListener::class, [new Reference(TableNames::class)]))

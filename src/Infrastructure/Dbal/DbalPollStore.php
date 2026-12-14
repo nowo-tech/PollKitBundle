@@ -28,10 +28,14 @@ use Nowo\PollKitBundle\Domain\Port\PollStoreInterface;
 
 use function array_key_exists;
 use function array_map;
+use function bin2hex;
+use function count;
 use function is_numeric;
 use function is_scalar;
 use function is_string;
+use function random_bytes;
 use function sprintf;
+use function str_starts_with;
 
 /**
  * Polls, options, ballots and choices through DBAL on the bundle's connection (contract sections 7 and 9): bound
@@ -83,7 +87,7 @@ final readonly class DbalPollStore implements PollStoreInterface
             'id'           => $poll->id->value,
             'subject_kind' => $poll->subject->kind,
             'subject_id'   => $poll->subject->id,
-            'created_by'   => $poll->createdBy->id,
+            'created_by'   => $poll->createdBy->id ?? self::tombstone(),
             'created_at'   => $this->format($poll->createdAt),
         ] + $this->pollRow($poll), $this->pollTypes());
         foreach ($poll->options as $option) {
@@ -144,7 +148,15 @@ final readonly class DbalPollStore implements PollStoreInterface
      */
     public function countForSubject(SubjectRef $subject): int
     {
-        return $this->int($this->connection->fetchOne(sprintf('SELECT COUNT(*) FROM %s WHERE subject_kind = ? AND subject_id = ?', $this->tables->poll()), [$subject->kind, $subject->id]));
+        // REQ-SEC-006: a folding collation would count a look-alike subject; each row is re-checked byte for byte.
+        $count = 0;
+        foreach ($this->connection->fetchAllAssociative(sprintf('SELECT subject_kind, subject_id FROM %s WHERE subject_kind = ? AND subject_id = ?', $this->tables->poll()), [$subject->kind, $subject->id]) as $row) {
+            if (self::sameSubject($row, $subject)) {
+                ++$count;
+            }
+        }
+
+        return $count;
     }
 
     /**
@@ -152,13 +164,23 @@ final readonly class DbalPollStore implements PollStoreInterface
      */
     public function listForSubject(SubjectRef $subject, ?PollId $before, int $limit): array
     {
-        $sql    = sprintf('SELECT %s FROM %s WHERE subject_kind = ? AND subject_id = ?', self::POLL_COLUMNS, $this->tables->poll());
-        $params = [$subject->kind, $subject->id];
-        if ($before instanceof PollId) {
-            $sql .= ' AND id < ?';
-            $params[] = $before->value;
-        }
-        $rows = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql . ' ORDER BY id DESC', $limit), $params);
+        // Keyset scan; rows of a look-alike subject (folding collation) are skipped and the scan goes on (REQ-SEC-006).
+        $rows = [];
+        do {
+            $sql    = sprintf('SELECT %s FROM %s WHERE subject_kind = ? AND subject_id = ?', self::POLL_COLUMNS, $this->tables->poll());
+            $params = [$subject->kind, $subject->id];
+            if ($before instanceof PollId) {
+                $sql .= ' AND id < ?';
+                $params[] = $before->value;
+            }
+            $batch = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql . ' ORDER BY id DESC', $limit), $params);
+            foreach ($batch as $row) {
+                $before = new PollId(self::str($row['id']));
+                if (self::sameSubject($row, $subject) && count($rows) < $limit) {
+                    $rows[] = $row;
+                }
+            }
+        } while (count($batch) === $limit && count($rows) < $limit);
         if ($rows === []) {
             return [];
         }
@@ -176,17 +198,25 @@ final readonly class DbalPollStore implements PollStoreInterface
      */
     public function idsForSubject(SubjectRef $subject, int $limit, ?PollId $after = null): array
     {
-        $sql    = sprintf('SELECT id FROM %s WHERE subject_kind = ? AND subject_id = ?', $this->tables->poll());
-        $params = [$subject->kind, $subject->id];
-        if ($after instanceof PollId) {
-            $sql .= ' AND id > ?';
-            $params[] = $after->value;
-        }
+        // Keyset scan; rows of a look-alike subject (folding collation) are skipped and the scan goes on (REQ-SEC-006).
+        $ids = [];
+        do {
+            $sql    = sprintf('SELECT id, subject_kind, subject_id FROM %s WHERE subject_kind = ? AND subject_id = ?', $this->tables->poll());
+            $params = [$subject->kind, $subject->id];
+            if ($after instanceof PollId) {
+                $sql .= ' AND id > ?';
+                $params[] = $after->value;
+            }
+            $batch = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql . ' ORDER BY id', $limit), $params);
+            foreach ($batch as $row) {
+                $after = new PollId(self::str($row['id']));
+                if (self::sameSubject($row, $subject) && count($ids) < $limit) {
+                    $ids[] = $after;
+                }
+            }
+        } while (count($batch) === $limit && count($ids) < $limit);
 
-        return array_map(
-            static fn (mixed $id): PollId => new PollId(self::str($id)),
-            $this->connection->fetchFirstColumn($this->connection->getDatabasePlatform()->modifyLimitQuery($sql . ' ORDER BY id', $limit), $params),
-        );
+        return $ids;
     }
 
     /**
@@ -225,7 +255,9 @@ final readonly class DbalPollStore implements PollStoreInterface
             throw new LogicException('The ballot table does not compare voter ids exactly; use the reference DDL (binary collation).');
         }
 
-        return $this->ballot($row, $poll, $voter);
+        // The choices with a locking read: under MySQL / MariaDB REPEATABLE READ a plain read would see the snapshot
+        // taken before this unit waited for the ballot lock, not the choices another tab just committed (QPA-2).
+        return $this->ballot($row, $poll, $voter, true);
     }
 
     /**
@@ -259,10 +291,12 @@ final readonly class DbalPollStore implements PollStoreInterface
      */
     public function deleteBallot(PollId $poll, VoterRef $voter): bool
     {
-        $id = $this->connection->fetchOne(sprintf('SELECT id FROM %s WHERE poll_id = ? AND voter_id = ?', $this->tables->ballot()) . DbalSql::lock($this->connection, true), [$poll->value, $voter->id]);
-        if (!is_string($id)) {
+        $row = $this->connection->fetchAssociative(sprintf('SELECT id, voter_id FROM %s WHERE poll_id = ? AND voter_id = ?', $this->tables->ballot()) . DbalSql::lock($this->connection, true), [$poll->value, $voter->id]);
+        // REQ-SEC-006: a look-alike voter's ballot (folding collation) is never deleted.
+        if ($row === false || $row['voter_id'] !== $voter->id) {
             return false;
         }
+        $id = self::str($row['id']);
         $this->connection->executeStatement(sprintf('DELETE FROM %s WHERE ballot_id = ?', $this->tables->choice()), [$id]);
 
         return $this->connection->executeStatement(sprintf('DELETE FROM %s WHERE id = ?', $this->tables->ballot()), [$id]) > 0;
@@ -312,6 +346,8 @@ final readonly class DbalPollStore implements PollStoreInterface
      */
     public function voters(PollId $poll, OptionId $option, ?string $after, int $limit): array
     {
+        // No byte re-check needed: poll and option ids are canonical lower-case UUIDs, and the unique key
+        // (poll_id, voter_id) keeps look-alike voters out of one poll even under a folding collation.
         $sql = sprintf(
             'SELECT b.voter_id FROM %s b INNER JOIN %s c ON c.ballot_id = b.id WHERE c.poll_id = ? AND c.option_id = ? AND b.voter_id NOT LIKE ?',
             $this->tables->ballot(),
@@ -369,6 +405,74 @@ final readonly class DbalPollStore implements PollStoreInterface
         }
         $this->connection->executeStatement(sprintf('DELETE FROM %s WHERE ballot_id = ?', $this->tables->choice()), [$ballot->value]);
         $this->connection->executeStatement(sprintf('DELETE FROM %s WHERE id = ?', $this->tables->ballot()), [$ballot->value]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function pollsCreatedBy(VoterRef $voter, int $limit, ?PollId $after = null): array
+    {
+        $polls = [];
+        do {
+            $sql    = sprintf('SELECT id, created_by FROM %s WHERE created_by = ?', $this->tables->poll());
+            $params = [$voter->id];
+            if ($after instanceof PollId) {
+                $sql .= ' AND id > ?';
+                $params[] = $after->value;
+            }
+            $batch = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql . ' ORDER BY id', $limit), $params);
+            foreach ($batch as $row) {
+                $after = new PollId(self::str($row['id']));
+                // REQ-SEC-006: a look-alike creator (folding collation) is skipped.
+                $poll = $row['created_by'] === $voter->id && count($polls) < $limit ? $this->find($after) : null;
+                if ($poll instanceof Poll) {
+                    $polls[] = $poll;
+                }
+            }
+        } while (count($batch) === $limit && count($polls) < $limit);
+
+        return $polls;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function forgetCreator(PollId $poll, VoterRef $voter): bool
+    {
+        // Only while the row still holds exactly this creator, compared byte for byte (REQ-SEC-006: a folding
+        // collation would match a look-alike in SQL); the row is locked by the caller's unit.
+        $creator = $this->connection->fetchOne(sprintf('SELECT created_by FROM %s WHERE id = ?', $this->tables->poll()) . DbalSql::lock($this->connection, true), [$poll->value]);
+        if ($creator !== $voter->id) {
+            return false;
+        }
+
+        return $this->connection->executeStatement(sprintf('UPDATE %s SET created_by = ? WHERE id = ?', $this->tables->poll()), [self::tombstone(), $poll->value]) > 0;
+    }
+
+    /**
+     * Whether a row's subject is byte for byte the given one.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function sameSubject(array $row, SubjectRef $subject): bool
+    {
+        return $row['subject_kind'] === $subject->kind && $row['subject_id'] === $subject->id;
+    }
+
+    /**
+     * A random tombstone for a forgotten creator (matches no voter, links no polls).
+     */
+    private static function tombstone(): string
+    {
+        return VoterRef::TOMBSTONE_PREFIX . bin2hex(random_bytes(16));
+    }
+
+    /**
+     * The creator of a stored poll; null once forgotten (a tombstone).
+     */
+    private static function creator(string $id): ?VoterRef
+    {
+        return str_starts_with($id, VoterRef::TOMBSTONE_PREFIX) ? null : new VoterRef($id);
     }
 
     /**
@@ -475,7 +579,7 @@ final readonly class DbalPollStore implements PollStoreInterface
             $this->date($row['opens_at']),
             $this->date($row['closes_at']),
             $this->date($row['closed_at']),
-            new VoterRef(self::str($row['created_by'])),
+            self::creator(self::str($row['created_by'])),
             $this->date($row['created_at']) ?? new DateTimeImmutable('@0'),
             $this->date($row['updated_at']) ?? new DateTimeImmutable('@0'),
             $this->int($row['version']),
@@ -488,12 +592,12 @@ final readonly class DbalPollStore implements PollStoreInterface
      *
      * @param array<string, mixed> $row
      */
-    private function ballot(array $row, PollId $poll, VoterRef $voter): Ballot
+    private function ballot(array $row, PollId $poll, VoterRef $voter, bool $lock = false): Ballot
     {
         $id      = self::str($row['id']);
         $choices = array_map(
             static fn (mixed $option): OptionId => new OptionId(self::str($option)),
-            $this->connection->fetchFirstColumn(sprintf('SELECT option_id FROM %s WHERE ballot_id = ? ORDER BY option_id', $this->tables->choice()), [$id]),
+            $this->connection->fetchFirstColumn(sprintf('SELECT option_id FROM %s WHERE ballot_id = ? ORDER BY option_id', $this->tables->choice()) . ($lock ? DbalSql::lock($this->connection, true) : ''), [$id]),
         );
 
         return new Ballot(

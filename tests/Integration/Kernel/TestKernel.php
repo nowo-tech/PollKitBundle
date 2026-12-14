@@ -168,6 +168,10 @@ final class TestKernel extends Kernel
                 'cache'           => ['pools' => ['cache.poll_limiter' => ['adapter' => 'cache.adapter.filesystem']]],
             ]);
             $container->extension('twig', ['strict_variables' => true]);
+            if (!$this->feature('no_component')) {
+                // ux-twig-component 2.x/3.x requires `defaults` (the Flex recipe writes it in a host).
+                $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => ['App\\Twig\\Components\\' => 'components/']]);
+            }
         }
         if ($ui || $this->feature('security')) {
             $users = [];

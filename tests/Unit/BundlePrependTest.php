@@ -32,7 +32,9 @@ final class BundlePrependTest extends TestCase
 
         $extension->prepend($builder);
 
-        $paths = $builder->getExtensionConfig('twig')[0]['paths'] ?? [];
+        $twig = $builder->getExtensionConfig('twig')[0] ?? [];
+        self::assertIsArray($twig);
+        $paths = $twig['paths'] ?? [];
         self::assertIsArray($paths);
         self::assertSame([$project . '/templates/bundles/NowoPollKitBundle', dirname(__DIR__, 2) . '/src/Resources/views'], array_keys($paths));
         self::assertSame([], $builder->getExtensionConfig('doctrine'));

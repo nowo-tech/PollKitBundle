@@ -25,9 +25,12 @@ security:
                 check_path: demo_login
                 default_target_path: demo_home
                 enable_csrf: true
+            # Logout is a POST with a CSRF token (token id "logout", field _csrf_token): the sign-out button of the
+            # layout; GET /logout answers 405 and logs nobody out.
             logout:
                 path: demo_logout
                 target: demo_home
+                enable_csrf: true
     access_control:
         # The plan pages and PollKit's pages need a login; the bundle checks access on every action anyway.
         - { path: '^/plans(/|$)', roles: IS_AUTHENTICATED_FULLY }

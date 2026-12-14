@@ -8,7 +8,7 @@
     repository: 'https://github.com/nowo-tech/PollKitBundle',
     translation_domain: false,
     locales: [],
-    auth: {login_route: 'demo_login', logout_route: 'demo_logout'},
+    auth: {login_route: 'demo_login'},
     nav: [
         {label: 'Overview', route: 'demo_home'},
         {label: 'Weekend trip', route: 'demo_plan', params: {id: 'weekend-trip'}, testid: 'demo-nav-weekend-trip'},
@@ -16,5 +16,10 @@
         {label: 'All polls (weekend trip)', route: 'nowo_poll_kit_list', params: {kind: 'demo.plan', id: 'weekend-trip'}},
     ],
 } %}
+
+{#- Sign out: a POST form with the logout CSRF token (security.yaml enable_csrf), never a GET link. -#}
+{% block nowo_ui_demo_platform_header_end %}
+    {% if app.user %}{{ include('demo/_logout.html.twig') }}{% endif %}
+{% endblock %}
 
 {% block nowo_ui_document_title %}{% block title %}Poll Kit Bundle demo{% endblock %} — Symfony 8{% endblock %}

@@ -78,7 +78,7 @@ final class DemoController extends AbstractController
         )], new Response(status: $error !== null ? 401 : 200));
     }
 
-    #[Route('/logout', name: 'demo_logout', methods: ['GET'])]
+    #[Route('/logout', name: 'demo_logout', methods: ['POST'])]
     public function logout(): never
     {
         throw new LogicException('Handled by the firewall.');

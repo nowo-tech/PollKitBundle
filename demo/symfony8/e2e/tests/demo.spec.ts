@@ -34,6 +34,21 @@ test.describe('Poll Kit demo', () => {
     }
   });
 
+  test('sign out is a POST with a CSRF token; GET /logout logs nobody out', async ({ page }) => {
+    await login(page, 'member');
+    const form = page.getByTestId('demo-logout-form');
+    await expect(form).toHaveAttribute('method', /post/i);
+    await expect(form.locator('input[name="_csrf_token"]')).toHaveCount(1);
+    expect((await page.request.get('/logout', { maxRedirects: 0 })).status()).toBe(405);
+    await page.goto(FIXTURE_PLAN);
+    await expect(page.getByTestId('demo-logout')).toBeVisible();
+    await page.getByTestId('demo-logout').click();
+    await expect(page.getByTestId('demo-logout')).toHaveCount(0);
+    const response = await page.request.get(FIXTURE_PLAN, { maxRedirects: 0 });
+    expect(response.status()).toBe(302);
+    expect(response.headers()['location']).toContain('/login');
+  });
+
   test('a wrong password is refused with an error', async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Username').fill('organiser');

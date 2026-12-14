@@ -1,0 +1,18 @@
+{#-
+  PollKit subject polls component (nowo_poll_kit_subject_polls / <twig:NowoPollKit:SubjectPolls>). Variables: subject
+  (key), label, cards (list of PollViewBuilder::card()), list_url / create_url (null without the pages), more.
+-#}
+{%- set _b = 'NowoPollKitBundle' -%}
+<div class="nowo-poll-kit nowo-poll-kit--subject" data-testid="poll-kit-subject-polls" data-subject="{{ subject }}">
+    {% for card in cards %}
+        {{ include('@NowoPollKitBundle/_card.html.twig', card, false) }}
+    {% else %}
+        <p class="{{ nowo_ui_class('muted', _b) }}">{{ 'poll_kit.ui.list.empty'|trans({}, 'NowoPollKitBundle') }}</p>
+    {% endfor %}
+    {% if create_url or (list_url and more) %}
+        <p class="{{ nowo_ui_class('toolbar', _b) }}">
+            {% if create_url %}<a class="{{ nowo_ui_class('btn_primary', _b) }}" href="{{ create_url }}" data-testid="poll-kit-create">{{ 'poll_kit.action.create'|trans({}, 'NowoPollKitBundle') }}</a>{% endif %}
+            {% if list_url and more %}<a class="{{ nowo_ui_class('btn_secondary', _b) }}" href="{{ list_url }}" data-testid="poll-kit-all">{{ 'poll_kit.ui.list.all'|trans({}, 'NowoPollKitBundle') }}</a>{% endif %}
+        </p>
+    {% endif %}
+</div>

@@ -1,0 +1,147 @@
+poll_kit:
+    status:
+        draft: Concept
+        open: Open
+        closed: Gesloten
+    kind:
+        text: Tekstantwoorden
+        date: Dagen
+        datetime: Data en tijden
+    mode:
+        single: Eén antwoord
+        multiple: Meerdere antwoorden
+    results:
+        always: Altijd zichtbaar
+        after_vote: Na het stemmen
+        after_close: Nadat de poll sluit
+        managers_only: Alleen beheerders
+    voters:
+        public: Toon wie waarop stemde
+        hidden: Verberg namen (alleen aantallen)
+    action:
+        create: Nieuwe poll
+        edit: Bewerken
+        save: Opslaan
+        vote: Stemmen
+        change_vote: Stem wijzigen
+        withdraw: Mijn stem intrekken
+        open: Poll openen
+        close: Poll sluiten
+        reopen: Poll heropenen
+        reset: Alle stemmen wissen
+        delete: Poll verwijderen
+    confirm:
+        withdraw_title: Je stem intrekken?
+        withdraw: Je stem wordt verwijderd. Je kunt opnieuw stemmen zolang de poll open is.
+        open_title: Deze poll openen?
+        open: Mensen kunnen stemmen.
+        close_title: Deze poll sluiten?
+        close: Niemand kan meer stemmen. De resultaten worden definitief. Je kunt de poll later heropenen.
+        reopen_title: Deze poll heropenen?
+        reopen: Stemmen blijven behouden en mensen kunnen weer stemmen.
+        reset_title: Alle stemmen wissen?
+        reset: Alle stemmen van deze poll worden verwijderd. Dit kan niet ongedaan worden gemaakt.
+        delete_title: Deze poll verwijderen?
+        delete: De poll en al zijn stemmen worden verwijderd. Dit kan niet ongedaan worden gemaakt.
+    flash:
+        created: Poll aangemaakt.
+        saved: Poll opgeslagen.
+        voted: Je stem is opgeslagen.
+        unchanged: Je stem is niet gewijzigd.
+        withdraw: Je stem is ingetrokken.
+        open: Poll geopend.
+        close: Poll gesloten.
+        reopen: Poll heropend.
+        reset: Alle stemmen zijn gewist.
+        delete: Poll verwijderd.
+        invalid: Het formulier is verlopen of onvolledig. Probeer het opnieuw.
+        too_many: Te veel stemmen in korte tijd. Wacht even.
+    card:
+        choose_one: Kies één antwoord
+        choose_multiple: Kies maximaal %max% antwoorden
+        closes_at: Sluit %date%
+        closed_at: Gesloten %date%
+        timezone: Tijden in %zone%
+        your_choice: 'Je antwoord:'
+        voted: Je hebt gestemd. Je kunt je antwoord wijzigen zolang de poll open is.
+        cannot_vote: Je kunt niet stemmen in deze poll.
+        results: Resultaten tot nu toe
+        final_results: Eindresultaten
+        ballots: '{0}Nog geen stemmen|{1}Eén persoon heeft gestemd|]1,Inf[%count% mensen hebben gestemd'
+        votes: '{0}geen stemmen|{1}1 stem|]1,Inf[%count% stemmen'
+        leader: aan kop
+        more_voters: '{1}en 1 andere|]1,Inf[en %count% anderen'
+        voters_hidden: Namen worden in deze poll niet getoond; beheerders zien dezelfde aantallen.
+        results_hidden:
+            always: De resultaten zijn niet beschikbaar.
+            after_vote: De resultaten worden getoond nadat je gestemd hebt.
+            after_close: De resultaten worden getoond wanneer de poll sluit.
+            managers_only: Alleen de beheerders van de poll zien de resultaten.
+    form:
+        question: Vraag
+        description: Details (optioneel)
+        option_kind: Soort antwoorden
+        timezone: Tijdzone
+        timezone_help: Dagen en tijden worden in deze zone gelezen.
+        options: Antwoorden
+        options_help: 'Eén per regel. Dagen als 2026-12-24; data en tijden als 2026-12-24 18:00, met een optioneel einde: 2026-12-24 18:00 - 20:00.'
+        add_options: Antwoorden toevoegen
+        mode: Hoeveel antwoorden kan iedereen kiezen?
+        max_choices: Maximaal aantal antwoorden per persoon
+        max_choices_help: Alleen voor meerdere antwoorden. Leeg betekent geen limiet.
+        results_visibility: Wie ziet de resultaten, en wanneer
+        voter_visibility: Namen
+        voter_visibility_help: Namen verbergen maakt de stem niet geheim; de server weet nog steeds wie heeft gestemd.
+        closes_at: Sluitingsdatum (optioneel)
+        closes_at_help: Stemmen stopt op dit moment.
+        draft: Opslaan als concept (niemand kan nog stemmen)
+    ui:
+        list:
+            title: Polls
+            caption: Polls van deze pagina
+            question: Vraag
+            status: Status
+            closes_at: Sluit
+            voted: Je hebt gestemd
+            yes: Ja
+            no: Nee
+            empty_title: Nog geen polls
+            empty: Er zijn hier nog geen polls.
+            older: Oudere polls
+            all: Alle polls
+        create:
+            title: Nieuwe poll
+        edit:
+            title: Poll bewerken
+    error:
+        POLL_001: De poll is niet geldig.
+        POLL_002: Deze poll is niet open voor stemmen.
+        POLL_003: Die keuze is niet geldig voor deze poll.
+        POLL_004: Iemand anders heeft deze poll gewijzigd. Laad de pagina opnieuw en probeer het nog eens.
+        POLL_005: Deze wijziging is niet toegestaan zodra mensen hebben gestemd.
+        POLL_006: Deze pagina heeft al het maximale aantal polls.
+        NOT_FOUND: Poll niet gevonden.
+        ACCESS_DENIED: Je hebt hier geen toestemming voor.
+        CONFLICT_001: De server was bezig. Probeer het opnieuw.
+        CONFLICT_002: 'Een deel van de wijziging is al opgeslagen. Laad de pagina opnieuw voordat je het opnieuw probeert.'
+    validation:
+        question_required: Schrijf een vraag.
+        question_length: De vraag is te lang.
+        description_length: De details zijn te lang.
+        text_invalid: Besturingstekens zijn niet toegestaan.
+        options_min: Voeg minstens twee antwoorden toe.
+        option_required: Een antwoord is leeg.
+        option_length: Een antwoord is te lang.
+        option_duplicate: Twee antwoorden zijn gelijk.
+        option_date: Een dag is niet geldig (gebruik 2026-12-24).
+        option_datetime: Een datum en tijd is niet geldig (gebruik 2026-12-24 18:00).
+        option_end: Een eindtijd ligt voor de starttijd.
+        choice_single: Een poll met één antwoord accepteert precies één antwoord.
+        choice_range: Het aantal antwoorden per persoon is niet geldig.
+        choice_max: Het maximum is groter dan het aantal antwoorden.
+        timezone_required: Kies een tijdzone voor dag- en tijdantwoorden.
+        timezone_invalid: De tijdzone is niet geldig.
+        closes_in_past: De sluitingsdatum moet in de toekomst liggen.
+        closed_use_reopen: 'De peiling is gesloten: heropen haar om de sluitingsdatum te wijzigen.'
+        opens_after_close: De poll kan niet openen nadat hij gesloten is.
+        copy_same_subject: Polls kunnen niet naar dezelfde plek worden gekopieerd.

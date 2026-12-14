@@ -1,0 +1,3 @@
+# PollKit pages (ui.enabled: true): nowo_poll_kit_list, _create, _show, _edit, _vote, _action under /polls.
+nowo_poll_kit:
+    resource: '@NowoPollKitBundle/Resources/config/routes.php'

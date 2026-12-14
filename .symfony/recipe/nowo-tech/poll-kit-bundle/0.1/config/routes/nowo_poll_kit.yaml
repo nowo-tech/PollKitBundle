@@ -1,0 +1,4 @@
+# Poll Kit pages: list, create, show, edit, vote and actions (attribute routes) under nowo_poll_kit.ui.route_prefix;
+# while ui.enabled is false every page path answers 404.
+nowo_poll_kit:
+    resource: '@NowoPollKitBundle/Resources/config/routes.php'

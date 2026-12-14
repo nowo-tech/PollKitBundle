@@ -1,0 +1,5 @@
+# The demo has no component of its own; it renders PollKit's <twig:NowoPollKit:SubjectPolls> on the plan pages.
+twig_component:
+    anonymous_template_directory: 'components/'
+    defaults:
+        App\Twig\Components\: 'components/'

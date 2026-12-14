@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Read-only mapping (the prefix, binary collations and foreign keys are added by SchemaListener). -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Nowo\PollKitBundle\Infrastructure\Doctrine\Entity\Poll" table="poll" read-only="true">
+        <indexes>
+            <index name="idx_poll_subject" columns="subject_kind,subject_id,id"/>
+            <index name="idx_poll_due" columns="status,closes_at"/>
+            <index name="idx_poll_creator" columns="created_by,id"/>
+        </indexes>
+        <id name="id" type="string" column="id" length="36"/>
+        <field name="subjectKind" type="string" column="subject_kind" length="64"/>
+        <field name="subjectId" type="string" column="subject_id" length="191"/>
+        <field name="question" type="string" column="question" length="300"/>
+        <field name="description" type="text" column="description"/>
+        <field name="status" type="string" column="status" length="16"/>
+        <field name="mode" type="string" column="mode" length="16"/>
+        <field name="minChoices" type="integer" column="min_choices"/>
+        <field name="maxChoices" type="integer" column="max_choices"/>
+        <field name="optionKind" type="string" column="option_kind" length="16"/>
+        <field name="timezone" type="string" column="timezone" length="64" nullable="true"/>
+        <field name="resultsVisibility" type="string" column="results_visibility" length="16"/>
+        <field name="voterVisibility" type="string" column="voter_visibility" length="16"/>
+        <field name="opensAt" type="datetime_immutable" column="opens_at" nullable="true"/>
+        <field name="closesAt" type="datetime_immutable" column="closes_at" nullable="true"/>
+        <field name="closedAt" type="datetime_immutable" column="closed_at" nullable="true"/>
+        <field name="createdBy" type="string" column="created_by" length="191"/>
+        <field name="createdAt" type="datetime_immutable" column="created_at"/>
+        <field name="updatedAt" type="datetime_immutable" column="updated_at"/>
+        <field name="version" type="integer" column="version"/>
+    </entity>
+</doctrine-mapping>

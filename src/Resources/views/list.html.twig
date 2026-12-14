@@ -1,0 +1,20 @@
+{#-
+  PollKit subject polls (contract 12.2, REQ-UI-003 list scaffold). Variables: page (View\ListPage; rows keyed by poll
+  id), next (URL of the older polls, or null).
+-#}
+{% extends '@NowoUiKit/page/list.html.twig' %}
+
+{% block nowo_ui_list_row %}
+    {%- set _b = page.bundle -%}
+    {%- set _d = 'NowoPollKitBundle' -%}
+    <td class="{{ nowo_ui_class('table_cell', _b) }}" data-label="{{ 'poll_kit.ui.list.question'|trans({}, _d) }}"><a href="{{ row.href }}" data-testid="poll-kit-row">{{ row.question }}</a></td>
+    <td class="{{ nowo_ui_class('table_cell', _b) }}" data-label="{{ 'poll_kit.ui.list.status'|trans({}, _d) }}"><span class="{{ nowo_ui_class('badge_' ~ row.tone, _b) }}">{{ ('poll_kit.status.' ~ row.status)|trans({}, _d) }}</span></td>
+    <td class="{{ nowo_ui_class('table_cell', _b) }}{{ row.closes_at ? '' : ' ' ~ nowo_ui_class('table_cell_muted', _b) }}" data-label="{{ 'poll_kit.ui.list.closes_at'|trans({}, _d) }}" data-nowo-ui-priority="2">{{ row.closes_at ?: '—' }}</td>
+    <td class="{{ nowo_ui_class('table_cell', _b) }}" data-label="{{ 'poll_kit.ui.list.voted'|trans({}, _d) }}" data-nowo-ui-priority="2">{{ (row.voted ? 'poll_kit.ui.list.yes' : 'poll_kit.ui.list.no')|trans({}, _d) }}</td>
+{% endblock %}
+
+{% block nowo_ui_list_after %}
+    {% if next %}
+        <p><a class="{{ nowo_ui_class('btn_secondary', page.bundle) }}" href="{{ next }}" data-testid="poll-kit-older">{{ 'poll_kit.ui.list.older'|trans({}, 'NowoPollKitBundle') }}</a></p>
+    {% endif %}
+{% endblock %}

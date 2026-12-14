@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ plan.title }}{% endblock %}
+
+{% block nowo_ui_page_header %}
+    {{ include(nowo_ui_partial('page_header'), {
+        title: plan.title,
+        intro: plan.summary,
+    }) }}
+{% endblock %}
+
+{% block body %}
+    {# The host page of one plan: the bundle component shows the newest polls of the subject (vote form, results per
+       policy, manager actions) and links to the bundle pages ("New poll" for the organiser, "All polls"). #}
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'Polls', intro: 'Rendered by <twig:NowoPollKit:SubjectPolls subject="' ~ subject ~ '" />.', kind: 'content', testid: 'demo-plan-polls', subject: subject} %}
+        {% block section_body %}
+            <twig:NowoPollKit:SubjectPolls :subject="subject" :limit="5" />
+        {% endblock %}
+    {% endembed %}
+
+    {% embed '@NowoUiKit/demo_platform/_section.html.twig' with {title: 'About this plan', kind: 'content', testid: 'demo-plan-about', subject: subject, plan_id: id, kind_name: kind} %}
+        {% block section_body %}
+            <p>Subject <code class="nowo-ui-code">{{ subject }}</code>, zone {{ plan.timezone }}. <a class="nowo-ui-link" href="{{ path('nowo_poll_kit_list', {kind: kind_name, id: plan_id}) }}" data-testid="demo-plan-all-polls">All polls of this plan</a>.</p>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

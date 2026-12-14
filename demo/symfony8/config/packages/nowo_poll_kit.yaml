@@ -1,0 +1,21 @@
+# Demo configuration: a single-tenant host. Subjects are the demo's plans (kind demo.plan, src/Poll/DemoPlans.php);
+# the bundle's role checker decides access (organiser = ROLE_ADMIN creates and manages, members = ROLE_USER view and
+# vote); the subject resolver answers 404 for unknown plans and links back to the plan page; the voter directory shows
+# display names. The opt-in pages live under /polls inside the demo shell (ui.layout).
+nowo_poll_kit:
+    allowed_subject_kinds: [demo.plan]
+    subject_resolver: App\Poll\DemoPlanResolver
+    voter_directory: App\Poll\DemoVoterDirectory
+    security:
+        access_checker: roles
+        roles:
+            create: [ROLE_ADMIN]
+            manage: [ROLE_ADMIN]
+            vote: [ROLE_USER]
+            view: [ROLE_USER]
+            view_results: [ROLE_USER]
+            view_voters: [ROLE_USER]
+    ui:
+        enabled: true
+        route_prefix: /polls
+        layout: base.html.twig

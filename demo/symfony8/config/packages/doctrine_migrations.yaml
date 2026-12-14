@@ -1,0 +1,6 @@
+# The schema of the demo: one migration generated from PollKit's mapping (doctrine:migrations:diff) on MySQL 9.7,
+# checked against the reference DDL of docs/INSTALLATION.md (binary identifier columns, four foreign keys).
+doctrine_migrations:
+    migrations_paths:
+        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    enable_profiler: false

@@ -1,0 +1,31 @@
+---
+description: Global rules for Symfony bundle repository
+alwaysApply: true
+---
+
+Assume this repository is a reusable Symfony bundle: **PollKitBundle** (`nowo-tech/poll-kit-bundle`).
+Small decision polls for Symfony attached to host subjects (`kind` + `id`): text, date or date-time options, single or multiple choice, one ballot per voter enforced by the database, tallies from the ballots, results and voter visibility policies, access checks (POLL_CREATE / POLL_VIEW / POLL_VOTE / POLL_VIEW_RESULTS / POLL_VIEW_VOTERS / POLL_MANAGE) and audit. 0.1 = core + Twig component + opt-in pages + console; JSON API, Stimulus widget and NotifyKit / ChatKit / Scheduler bridges in 0.2.
+
+Key rules of this repository:
+- `docs/CONTRACT.md` (accepted contract, 0.1.0 deviations in its header) is the design source of truth; `docs/ROADMAP.md` says which slice builds what.
+- Standard Symfony host by default, DDD / hexagonal host opt-in: public ports are interfaces + value objects, no
+  Doctrine / Symfony / HTTP / Console types in them (Deptrac: Domain, Application, Infrastructure, UI,
+  DependencyInjection, Bridge); the bundle writes its four tables through DBAL write units and never persists,
+  flushes, clears or resets any EntityManager; events and audit after the unit, carrying ids.
+- Deny by default: host checker → `nowo_poll_kit.access_check` (a deny sticks) → `POLL_*` voter; 404 before 403;
+  results and voter policies enforced in `PollQueries`; messages and logs are static (never a question, label,
+  choice or voter id).
+- FrankenPHP worker mode with the kernel kept alive and NOT reset: no request / user / tenant data in service
+  properties or statics; no memo in process memory (the optional tally cache lives in a PSR-6 pool).
+- Identifier columns (poll, option, ballot ids, subject kinds and ids, voter ids) compare exactly: binary NO PAD on MySQL / MariaDB, PHP `===` re-check of voter ids.
+- Never commit anything that looks like a credential (GitGuardian), not even in tests or demos.
+- Keep `specs/001-baseline/code-inventory.md` and the docs in sync with `src/`; 100% coverage (`make test-coverage-100`).
+
+Prefer:
+- minimal, local changes
+- starting with files already open or explicitly mentioned
+- the smallest viable patch first
+- preserving backward compatibility unless explicitly requested otherwise
+
+Do not scan the whole repository unless explicitly required.
+Do not read vendor, cache, generated, build, coverage, lock, or binary files unless strictly needed for the task (for example dependency/release sync).

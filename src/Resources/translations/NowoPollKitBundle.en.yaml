@@ -1,0 +1,147 @@
+poll_kit:
+    status:
+        draft: Draft
+        open: Open
+        closed: Closed
+    kind:
+        text: Text answers
+        date: Days
+        datetime: Dates and times
+    mode:
+        single: One answer
+        multiple: Several answers
+    results:
+        always: Always visible
+        after_vote: After voting
+        after_close: After the poll closes
+        managers_only: Managers only
+    voters:
+        public: Show who voted for what
+        hidden: Hide names (counts only)
+    action:
+        create: New poll
+        edit: Edit
+        save: Save
+        vote: Vote
+        change_vote: Change vote
+        withdraw: Withdraw my vote
+        open: Open poll
+        close: Close poll
+        reopen: Reopen poll
+        reset: Clear all votes
+        delete: Delete poll
+    confirm:
+        withdraw_title: Withdraw your vote?
+        withdraw: Your vote will be removed. You can vote again while the poll is open.
+        open_title: Open this poll?
+        open: People will be able to vote.
+        close_title: Close this poll?
+        close: Nobody will be able to vote. The results become final. You can reopen it later.
+        reopen_title: Reopen this poll?
+        reopen: Votes are kept and people can vote again.
+        reset_title: Clear all votes?
+        reset: Every vote of this poll will be deleted. This cannot be undone.
+        delete_title: Delete this poll?
+        delete: The poll and all its votes will be deleted. This cannot be undone.
+    flash:
+        created: Poll created.
+        saved: Poll saved.
+        voted: Your vote was saved.
+        unchanged: Your vote did not change.
+        withdraw: Your vote was withdrawn.
+        open: Poll opened.
+        close: Poll closed.
+        reopen: Poll reopened.
+        reset: All votes were cleared.
+        delete: Poll deleted.
+        invalid: The form expired or was incomplete. Please try again.
+        too_many: Too many votes in a short time. Please wait a moment.
+    card:
+        choose_one: Choose one answer
+        choose_multiple: Choose up to %max% answers
+        closes_at: Closes %date%
+        closed_at: Closed %date%
+        timezone: 'Times in %zone%'
+        your_choice: 'Your answer:'
+        voted: You have voted. You can change your answer while the poll is open.
+        cannot_vote: You cannot vote in this poll.
+        results: Results so far
+        final_results: Final results
+        ballots: '{0}No votes yet|{1}One person voted|]1,Inf[%count% people voted'
+        votes: '{0}no votes|{1}1 vote|]1,Inf[%count% votes'
+        leader: leading
+        more_voters: '{1}and 1 more|]1,Inf[and %count% more'
+        voters_hidden: Names are not shown in this poll; managers see the same counts.
+        results_hidden:
+            always: Results are not available.
+            after_vote: Results are shown after you vote.
+            after_close: Results are shown when the poll closes.
+            managers_only: Only the poll managers see the results.
+    form:
+        question: Question
+        description: Details (optional)
+        option_kind: Kind of answers
+        timezone: Time zone
+        timezone_help: Days and times are read in this zone.
+        options: Answers
+        options_help: 'One per line. Days as 2026-12-24; dates and times as 2026-12-24 18:00, with an optional end: 2026-12-24 18:00 - 20:00.'
+        add_options: Add answers
+        mode: How many answers can each person choose?
+        max_choices: Maximum answers per person
+        max_choices_help: Only for several answers. Empty means no limit.
+        results_visibility: Who sees the results, and when
+        voter_visibility: Names
+        voter_visibility_help: Hiding names does not make the vote secret; the server still knows who voted.
+        closes_at: Close date (optional)
+        closes_at_help: Voting stops at this moment.
+        draft: Save as a draft (nobody can vote yet)
+    ui:
+        list:
+            title: Polls
+            caption: Polls of this page
+            question: Question
+            status: Status
+            closes_at: Closes
+            voted: You voted
+            yes: Yes
+            no: No
+            empty_title: No polls yet
+            empty: There are no polls here yet.
+            older: Older polls
+            all: All polls
+        create:
+            title: New poll
+        edit:
+            title: Edit poll
+    error:
+        POLL_001: The poll is not valid.
+        POLL_002: This poll is not open for voting.
+        POLL_003: That choice is not valid for this poll.
+        POLL_004: Someone else changed this poll. Reload the page and try again.
+        POLL_005: This change is not allowed once people have voted.
+        POLL_006: This page already has the maximum number of polls.
+        NOT_FOUND: Poll not found.
+        ACCESS_DENIED: You are not allowed to do this.
+        CONFLICT_001: The server was busy. Please try again.
+        CONFLICT_002: 'Part of the change was already saved. Reload the page before trying again.'
+    validation:
+        question_required: Write a question.
+        question_length: The question is too long.
+        description_length: The details are too long.
+        text_invalid: Control characters are not allowed.
+        options_min: Add at least two answers.
+        option_required: An answer is empty.
+        option_length: An answer is too long.
+        option_duplicate: Two answers are the same.
+        option_date: 'A day is not valid (use 2026-12-24).'
+        option_datetime: 'A date and time is not valid (use 2026-12-24 18:00).'
+        option_end: An end time is before its start.
+        choice_single: A single-answer poll takes exactly one answer.
+        choice_range: The number of answers per person is not valid.
+        choice_max: The maximum is larger than the number of answers.
+        timezone_required: Choose a time zone for day and time answers.
+        timezone_invalid: The time zone is not valid.
+        closes_in_past: The close date must be in the future.
+        closed_use_reopen: 'The poll is closed: reopen it to change its close date.'
+        opens_after_close: The poll cannot open after it closes.
+        copy_same_subject: Polls cannot be copied to the same place.

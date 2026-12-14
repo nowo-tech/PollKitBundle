@@ -1,0 +1,6 @@
+{#- PollKit poll page (contract 12.2, REQ-UI-003 show scaffold). Variables: page (View\ShowPage), card (PollViewBuilder::card()). -#}
+{% extends '@NowoUiKit/page/show.html.twig' %}
+
+{% block nowo_ui_show_sections %}
+    {{ include('@NowoPollKitBundle/_card.html.twig', card|merge({on_page: true}), false) }}
+{% endblock %}

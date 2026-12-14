@@ -1,0 +1,147 @@
+poll_kit:
+    status:
+        draft: Entwurf
+        open: Offen
+        closed: Geschlossen
+    kind:
+        text: Textantworten
+        date: Tage
+        datetime: Datum und Uhrzeit
+    mode:
+        single: Eine Antwort
+        multiple: Mehrere Antworten
+    results:
+        always: Immer sichtbar
+        after_vote: Nach der Abstimmung
+        after_close: Nach Ende der Umfrage
+        managers_only: Nur Verwalter
+    voters:
+        public: Zeigen, wer wofür gestimmt hat
+        hidden: Namen ausblenden (nur Zahlen)
+    action:
+        create: Neue Umfrage
+        edit: Bearbeiten
+        save: Speichern
+        vote: Abstimmen
+        change_vote: Stimme ändern
+        withdraw: Meine Stimme zurückziehen
+        open: Umfrage öffnen
+        close: Umfrage schließen
+        reopen: Umfrage wieder öffnen
+        reset: Alle Stimmen löschen
+        delete: Umfrage löschen
+    confirm:
+        withdraw_title: Deine Stimme zurückziehen?
+        withdraw: Deine Stimme wird entfernt. Du kannst erneut abstimmen, solange die Umfrage offen ist.
+        open_title: Diese Umfrage öffnen?
+        open: Personen können abstimmen.
+        close_title: Diese Umfrage schließen?
+        close: Niemand kann mehr abstimmen. Die Ergebnisse werden endgültig. Du kannst sie später wieder öffnen.
+        reopen_title: Diese Umfrage wieder öffnen?
+        reopen: Die Stimmen bleiben erhalten und Personen können wieder abstimmen.
+        reset_title: Alle Stimmen löschen?
+        reset: Alle Stimmen dieser Umfrage werden gelöscht. Das kann nicht rückgängig gemacht werden.
+        delete_title: Diese Umfrage löschen?
+        delete: Die Umfrage und alle ihre Stimmen werden gelöscht. Das kann nicht rückgängig gemacht werden.
+    flash:
+        created: Umfrage erstellt.
+        saved: Umfrage gespeichert.
+        voted: Deine Stimme wurde gespeichert.
+        unchanged: Deine Stimme hat sich nicht geändert.
+        withdraw: Deine Stimme wurde zurückgezogen.
+        open: Umfrage geöffnet.
+        close: Umfrage geschlossen.
+        reopen: Umfrage wieder geöffnet.
+        reset: Alle Stimmen wurden gelöscht.
+        delete: Umfrage gelöscht.
+        invalid: Das Formular ist abgelaufen oder war unvollständig. Bitte versuche es erneut.
+        too_many: Zu viele Stimmen in kurzer Zeit. Bitte warte einen Moment.
+    card:
+        choose_one: Wähle eine Antwort
+        choose_multiple: Wähle bis zu %max% Antworten
+        closes_at: Endet %date%
+        closed_at: Beendet %date%
+        timezone: Zeiten in %zone%
+        your_choice: 'Deine Antwort:'
+        voted: Du hast abgestimmt. Du kannst deine Antwort ändern, solange die Umfrage offen ist.
+        cannot_vote: Du kannst bei dieser Umfrage nicht abstimmen.
+        results: Bisherige Ergebnisse
+        final_results: Endergebnis
+        ballots: '{0}Noch keine Stimmen|{1}Eine Person hat abgestimmt|]1,Inf[%count% Personen haben abgestimmt'
+        votes: '{0}keine Stimmen|{1}1 Stimme|]1,Inf[%count% Stimmen'
+        leader: führt
+        more_voters: '{1}und 1 weitere|]1,Inf[und %count% weitere'
+        voters_hidden: Namen werden in dieser Umfrage nicht angezeigt; Verwalter sehen dieselben Zahlen.
+        results_hidden:
+            always: Die Ergebnisse sind nicht verfügbar.
+            after_vote: Die Ergebnisse werden nach deiner Abstimmung angezeigt.
+            after_close: Die Ergebnisse werden angezeigt, wenn die Umfrage endet.
+            managers_only: Nur die Verwalter der Umfrage sehen die Ergebnisse.
+    form:
+        question: Frage
+        description: Details (optional)
+        option_kind: Art der Antworten
+        timezone: Zeitzone
+        timezone_help: Tage und Zeiten werden in dieser Zone gelesen.
+        options: Antworten
+        options_help: 'Eine pro Zeile. Tage wie 2026-12-24; Datum und Uhrzeit wie 2026-12-24 18:00, mit optionalem Ende: 2026-12-24 18:00 - 20:00.'
+        add_options: Antworten hinzufügen
+        mode: Wie viele Antworten kann jede Person wählen?
+        max_choices: Höchstzahl an Antworten pro Person
+        max_choices_help: Nur für mehrere Antworten. Leer bedeutet keine Begrenzung.
+        results_visibility: Wer sieht die Ergebnisse, und wann
+        voter_visibility: Namen
+        voter_visibility_help: Das Ausblenden von Namen macht die Stimme nicht geheim; der Server weiß weiterhin, wer abgestimmt hat.
+        closes_at: Enddatum (optional)
+        closes_at_help: Die Abstimmung endet zu diesem Zeitpunkt.
+        draft: Als Entwurf speichern (noch kann niemand abstimmen)
+    ui:
+        list:
+            title: Umfragen
+            caption: Umfragen dieser Seite
+            question: Frage
+            status: Status
+            closes_at: Endet
+            voted: Du hast abgestimmt
+            yes: Ja
+            no: Nein
+            empty_title: Noch keine Umfragen
+            empty: Hier gibt es noch keine Umfragen.
+            older: Ältere Umfragen
+            all: Alle Umfragen
+        create:
+            title: Neue Umfrage
+        edit:
+            title: Umfrage bearbeiten
+    error:
+        POLL_001: Die Umfrage ist ungültig.
+        POLL_002: Diese Umfrage ist nicht zur Abstimmung geöffnet.
+        POLL_003: Diese Auswahl ist für diese Umfrage ungültig.
+        POLL_004: Jemand anderes hat diese Umfrage geändert. Lade die Seite neu und versuche es erneut.
+        POLL_005: Diese Änderung ist nicht erlaubt, sobald Personen abgestimmt haben.
+        POLL_006: Diese Seite hat bereits die maximale Anzahl an Umfragen.
+        NOT_FOUND: Umfrage nicht gefunden.
+        ACCESS_DENIED: Dazu hast du keine Berechtigung.
+        CONFLICT_001: Der Server war ausgelastet. Bitte versuche es erneut.
+        CONFLICT_002: 'Ein Teil der Änderung wurde bereits gespeichert. Lade die Seite neu, bevor du es erneut versuchst.'
+    validation:
+        question_required: Schreibe eine Frage.
+        question_length: Die Frage ist zu lang.
+        description_length: Die Details sind zu lang.
+        text_invalid: Steuerzeichen sind nicht erlaubt.
+        options_min: Füge mindestens zwei Antworten hinzu.
+        option_required: Eine Antwort ist leer.
+        option_length: Eine Antwort ist zu lang.
+        option_duplicate: Zwei Antworten sind gleich.
+        option_date: Ein Tag ist ungültig (verwende 2026-12-24).
+        option_datetime: Datum und Uhrzeit sind ungültig (verwende 2026-12-24 18:00).
+        option_end: Eine Endzeit liegt vor ihrem Beginn.
+        choice_single: Eine Umfrage mit Einzelantwort erlaubt genau eine Antwort.
+        choice_range: Die Anzahl der Antworten pro Person ist ungültig.
+        choice_max: Das Maximum ist größer als die Anzahl der Antworten.
+        timezone_required: Wähle eine Zeitzone für Tages- und Zeitantworten.
+        timezone_invalid: Die Zeitzone ist ungültig.
+        closes_in_past: Das Enddatum muss in der Zukunft liegen.
+        closed_use_reopen: 'Die Umfrage ist geschlossen: Öffne sie wieder, um das Enddatum zu ändern.'
+        opens_after_close: Die Umfrage kann nicht nach ihrem Ende öffnen.
+        copy_same_subject: Umfragen können nicht an dieselbe Stelle kopiert werden.

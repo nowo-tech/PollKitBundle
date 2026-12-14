@@ -1,0 +1,7 @@
+{#- Sign-out button of the top bar: POST to demo_logout with the "logout" CSRF token (UiKit hidden-field form, UiKit
+    button slot). The firewall logs out only with a valid token. -#}
+{%- set _logout = nowo_ui_form('hidden', {fields: {_csrf_token: csrf_token('logout')}, partial: 'demo logout'}) -%}
+{{ form_start(_logout, {action: path('demo_logout'), method: 'POST', attr: {'data-testid': 'demo-logout-form'}}) }}
+    {%- for child in _logout -%}{%- if not child.rendered -%}{{ form_row(child) }}{%- endif -%}{%- endfor -%}
+    <button type="submit" class="{{ nowo_ui_class('btn_secondary') }}"{{ nowo_ui_attrs('btn_secondary') }} data-testid="demo-logout">Sign out</button>
+{{ form_end(_logout) }}

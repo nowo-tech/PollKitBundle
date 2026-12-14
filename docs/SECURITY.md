@@ -174,7 +174,8 @@ tag; Dependabot / Renovate keep the lock of the dev tools current.
 - **Soft poll cap**: parallel creates may exceed `max_polls_per_subject` ([CONCURRENCY.md](CONCURRENCY.md#limits-under-contention)).
 - **Tally cache**: a result may be up to `results.cache_ttl` seconds old.
 - **Subject ids with `/`**: not addressable by the pages (404); use the component or the API.
-- **Console**: `forgetVoter` and `closeDue` cannot be vetoed by a listener; any shell user can run them.
+- **Console**: any shell user can run `forgetVoter` and `closeDue`. An `access_check` listener may deny a poll; that
+  poll is skipped, `ForgetResult::$skipped` counts it and `voter:forget` exits 3 (`EXIT_INCOMPLETE`).
 - **Effects inside host transactions**: events, audit and cache evictions wait for the host's outermost commit and are
   dropped on its rollback ([CONCURRENCY.md](CONCURRENCY.md#host-transactions)).
 - **Incomplete erasure**: when a listener denies some polls, `nowo:poll-kit:voter:forget` prints a warning and exits

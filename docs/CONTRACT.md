@@ -29,6 +29,8 @@ Accepted contract; deviations in 0.1.0:
 - **Create page**: multiple choice asks for the maximum only (minimum 1); the PHP API accepts any `min`.
 - **Pages**: subject ids containing `/` cannot be addressed (route requirement `[^/]{1,191}`).
 - **Role checker**: `ConfigurablePollAccessChecker::canForActor()` always denies (it needs a security user).
+- **Voter list**: `voters()` filters by canonical poll and option ids without a PHP byte re-check; the unique key
+  `(poll_id, voter_id)` keeps look-alike voters out of one poll, so a folding collation can only change the paging order.
 - **Configuration** (§14):
   - `connection` defaults to null (the default connection); `ui.layout` defaults to null (UiKit's admin layout).
   - No `defaults.mode`.

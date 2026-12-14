@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+First release: polls for any subject with results and voter visibility policies, race-safe voting, drafts for managers and after-commit events. See [UPGRADING](https://github.com/nowo-tech/PollKitBundle/blob/v0.1.0/docs/UPGRADING.md#to-010).
+
 First release, planned as 0.1.0 (slice A of [CONTRACT.md](CONTRACT.md)).
 
 ### Added

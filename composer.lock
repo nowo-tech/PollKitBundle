@@ -1723,16 +1723,16 @@
         },
         {
             "name": "symfony/console",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "5dc42b72c650e55d8f764be7883e45e94f82c6e9"
+                "reference": "a5f72697a935ddf0a5ed58ce61f457a8a5c796e6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/5dc42b72c650e55d8f764be7883e45e94f82c6e9",
-                "reference": "5dc42b72c650e55d8f764be7883e45e94f82c6e9",
+                "url": "https://api.github.com/repos/symfony/console/zipball/a5f72697a935ddf0a5ed58ce61f457a8a5c796e6",
+                "reference": "a5f72697a935ddf0a5ed58ce61f457a8a5c796e6",
                 "shasum": ""
             },
             "require": {
@@ -1797,7 +1797,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v7.4.26"
+                "source": "https://github.com/symfony/console/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -1817,7 +1817,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T10:27:32+00:00"
+            "time": "2026-12-15T12:39:00+00:00"
         },
         {
             "name": "symfony/dependency-injection",
@@ -3745,16 +3745,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "49f85cd69891fc6a9ec93d05370648cf508fed52"
+                "reference": "d39baf11e1cac9723195f1392a80a6ca19faf82e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/49f85cd69891fc6a9ec93d05370648cf508fed52",
-                "reference": "49f85cd69891fc6a9ec93d05370648cf508fed52",
+                "url": "https://api.github.com/repos/symfony/string/zipball/d39baf11e1cac9723195f1392a80a6ca19faf82e",
+                "reference": "d39baf11e1cac9723195f1392a80a6ca19faf82e",
                 "shasum": ""
             },
             "require": {
@@ -3812,7 +3812,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v7.4.26"
+                "source": "https://github.com/symfony/string/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -3832,7 +3832,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T10:56:27+00:00"
+            "time": "2026-12-15T14:11:19+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -5535,16 +5535,16 @@
         },
         {
             "name": "nowo-tech/audit-kit-bundle",
-            "version": "v2.4.1",
+            "version": "v2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nowo-tech/AuditKitBundle.git",
-                "reference": "4d2a5dcd612e0ed279ac9b2c34e050c37a92e368"
+                "reference": "c549482dc6d18be8cc500b81985e4d10f4e3926b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nowo-tech/AuditKitBundle/zipball/4d2a5dcd612e0ed279ac9b2c34e050c37a92e368",
-                "reference": "4d2a5dcd612e0ed279ac9b2c34e050c37a92e368",
+                "url": "https://api.github.com/repos/nowo-tech/AuditKitBundle/zipball/c549482dc6d18be8cc500b81985e4d10f4e3926b",
+                "reference": "c549482dc6d18be8cc500b81985e4d10f4e3926b",
                 "shasum": ""
             },
             "require": {
@@ -5571,10 +5571,14 @@
                 "twig/extra-bundle": "^3.12",
                 "twig/string-extra": "^3.12"
             },
+            "conflict": {
+                "nowo-tech/instance-settings-bundle": "<1.25"
+            },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.0",
-                "igor-php/igor-php": "^0.10.0 || ^0.11.0",
+                "igor-php/igor-php": "^0.10.0 || ^0.11.0 || ^0.12.0",
                 "monolog/monolog": "^3.0",
+                "nowo-tech/instance-settings-bundle": "^1.25",
                 "nowo-tech/phpstan-frankenphp": "^1.0",
                 "phpstan/extension-installer": "^1.0",
                 "phpstan/phpstan": "^2.0",
@@ -5592,6 +5596,7 @@
             },
             "suggest": {
                 "monolog/monolog": "Adds correlation_id / caused_by to every log record (CorrelationLogProcessor)",
+                "nowo-tech/instance-settings-bundle": "Serve the action log purge retention from the database (runtime_settings.source: instance_settings, REQ-RUNTIME-004)",
                 "nowo-tech/migrations-kit-bundle": "Runs nowo:migrations:check-key-collations, which asserts the declared action log id columns against the live schema (REQ-SEC-006)",
                 "nowo-tech/ui-kit-bundle": "Styles the action log timeline partial (nowo-ui-* classes).",
                 "symfony/http-client": "Sends X-Correlation-Id on outgoing requests (correlation.http_client)",
@@ -5645,7 +5650,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-29T22:21:24+00:00"
+            "time": "2026-12-14T15:12:59+00:00"
         },
         {
             "name": "nowo-tech/correlation-contract",
@@ -9788,16 +9793,16 @@
         },
         {
             "name": "symfony/property-access",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-access.git",
-                "reference": "8beb3661ecdca2a388f6027ac8d5d230d4cf1a41"
+                "reference": "68d575d42255d83eefc5abf3aa3e7e6d91ce1ae7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-access/zipball/8beb3661ecdca2a388f6027ac8d5d230d4cf1a41",
-                "reference": "8beb3661ecdca2a388f6027ac8d5d230d4cf1a41",
+                "url": "https://api.github.com/repos/symfony/property-access/zipball/68d575d42255d83eefc5abf3aa3e7e6d91ce1ae7",
+                "reference": "68d575d42255d83eefc5abf3aa3e7e6d91ce1ae7",
                 "shasum": ""
             },
             "require": {
@@ -9845,7 +9850,7 @@
                 "reflection"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-access/tree/v7.4.26"
+                "source": "https://github.com/symfony/property-access/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -9865,20 +9870,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T11:02:51+00:00"
+            "time": "2026-12-16T06:33:41+00:00"
         },
         {
             "name": "symfony/property-info",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-info.git",
-                "reference": "8bf43d25bba4e42059b69e3aa32f4c8a729c0363"
+                "reference": "000615cef2e84f78e59865010f58c2bb66424356"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-info/zipball/8bf43d25bba4e42059b69e3aa32f4c8a729c0363",
-                "reference": "8bf43d25bba4e42059b69e3aa32f4c8a729c0363",
+                "url": "https://api.github.com/repos/symfony/property-info/zipball/000615cef2e84f78e59865010f58c2bb66424356",
+                "reference": "000615cef2e84f78e59865010f58c2bb66424356",
                 "shasum": ""
             },
             "require": {
@@ -9935,7 +9940,7 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-info/tree/v7.4.26"
+                "source": "https://github.com/symfony/property-info/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -9955,7 +9960,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T07:21:26+00:00"
+            "time": "2026-12-15T16:44:32+00:00"
         },
         {
             "name": "symfony/rate-limiter",
@@ -10146,16 +10151,16 @@
         },
         {
             "name": "symfony/security-core",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-core.git",
-                "reference": "17aab063221cf1285058cbd967f2f3b8251064f4"
+                "reference": "090285ae26095c9813e3a19dbb187f5f686f835a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-core/zipball/17aab063221cf1285058cbd967f2f3b8251064f4",
-                "reference": "17aab063221cf1285058cbd967f2f3b8251064f4",
+                "url": "https://api.github.com/repos/symfony/security-core/zipball/090285ae26095c9813e3a19dbb187f5f686f835a",
+                "reference": "090285ae26095c9813e3a19dbb187f5f686f835a",
                 "shasum": ""
             },
             "require": {
@@ -10214,7 +10219,7 @@
             "description": "Symfony Security Component - Core Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-core/tree/v7.4.26"
+                "source": "https://github.com/symfony/security-core/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -10234,7 +10239,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T18:24:38+00:00"
+            "time": "2026-12-15T18:49:24+00:00"
         },
         {
             "name": "symfony/security-csrf",

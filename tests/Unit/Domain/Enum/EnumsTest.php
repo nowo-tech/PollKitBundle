@@ -15,17 +15,18 @@ use Nowo\PollKitBundle\Domain\Enum\VoterVisibility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function array_column;
 use function sprintf;
 
 final class EnumsTest extends TestCase
 {
     public function testBackedValues(): void
     {
-        self::assertSame(['single', 'multiple'], [ChoiceMode::Single->value, ChoiceMode::Multiple->value]);
-        self::assertSame(['manual', 'due'], [CloseReason::Manual->value, CloseReason::Due->value]);
-        self::assertSame(['text', 'date', 'datetime'], [OptionKind::Text->value, OptionKind::Date->value, OptionKind::DateTime->value]);
-        self::assertSame(['draft', 'open', 'closed'], [PollStatus::Draft->value, PollStatus::Open->value, PollStatus::Closed->value]);
-        self::assertSame(['public', 'hidden'], [VoterVisibility::Public->value, VoterVisibility::Hidden->value]);
+        self::assertSame(['single', 'multiple'], array_column(ChoiceMode::cases(), 'value'));
+        self::assertSame(['manual', 'due'], array_column(CloseReason::cases(), 'value'));
+        self::assertSame(['text', 'date', 'datetime'], array_column(OptionKind::cases(), 'value'));
+        self::assertSame(['draft', 'open', 'closed'], array_column(PollStatus::cases(), 'value'));
+        self::assertSame(['public', 'hidden'], array_column(VoterVisibility::cases(), 'value'));
     }
 
     /**

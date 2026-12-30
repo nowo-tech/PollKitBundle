@@ -197,7 +197,6 @@ text poll and a date poll from the fixtures and the role checker: `organiser` (R
 - [Installation](docs/INSTALLATION.md)
 - [Configuration](docs/CONFIGURATION.md)
 - [Usage](docs/USAGE.md)
-- [Templates](docs/TEMPLATES.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](docs/CHANGELOG.md)
@@ -211,6 +210,7 @@ text poll and a date poll from the fixtures and the role checker: `organiser` (R
 
 ### Additional documentation
 
+- [Templates](docs/TEMPLATES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Concurrency](docs/CONCURRENCY.md)
 - [FrankenPHP worker audit](docs/FRANKENPHP-WORKER-AUDIT.md)
